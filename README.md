@@ -99,9 +99,9 @@ instructions.
 
 ## Installation
 
-This workflow is based on [Snakemake](snakemake] and obtains all of its other
+This workflow is based on [Snakemake][snakemake] and obtains all of its other
 dependencies via [Conda][conda] (which also provides [Snakemake][snakemake]
-itself.
+itself).
 It was developed/tested on 64-bit GNU/Linux and provides package pinnings for
 improved reproducibility for that platform only.
 
@@ -147,7 +147,7 @@ In short:
 
 This workflow is unpublished so far.
 If you use it for your research, please consider citing [the workflow's
-repository][worflow-repo] in the meantime.
+repository][workflow-repo] in the meantime.
 
 
 
@@ -169,4 +169,4 @@ repository][worflow-repo] in the meantime.
 [conda]: https://conda.io "Conda home page"
 [snakemake-install]: https://snakemake.readthedocs.io/en/stable/getting_started/installation.html#full-installation "Snakemake install guide"
 [snakedeploy]: https://snakedeploy.readthedocs.io/ "Snakedeploy home page"
-[worflow-repo]: https://codeberg.org/mschilli/snakeflow.sccoda "Workflow repository"
+[workflow-repo]: https://codeberg.org/mschilli/snakeflow.sccoda "Workflow repository"
