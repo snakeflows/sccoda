@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    config/config.yaml
+# Author:  Marcel Schilling <mschilling@ub.edu>
+# Created: 2025-03-24
+# License: GNU All-Permissive License
+# Purpose: Documented example config for the scCODA Snakemake workflow.
+
+
+###########
+# License #
+###########
+
+# Example config YAML file for scCODA Snakemake workflow.
+# Copyright (C) 2025  Marcel Schilling
+
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+###########
+# Preface #
+###########
+
+
+# This file contains an example for the general configuration of the Snakemake
+# workflow to run scCODA.
+# It will be validated by Snakemake against the schema provided in
+# `workflow/schemas/config.schema.yaml`.
+
+
+##################
+# Example config #
+##################
+
+# The following parameters are required.
+# Please make sure to adjust them to your project before running the workflow.
+
+# Input data
+input:
+
+  # Path to H5ad file with annotated scRNA-seq data.
+  annotated_scrnaseq_data: "input/annotated_scrnaseq_data.h5ad"
+
+
+# Contrasts to run scCODA for (only one required, two examples given, specify
+# as many as needed):
+contrasts:
+
+  # First contrast: general format; `cohort` column identifies several
+  # replicates of the same conditions:
+  treatment:
+    observation: "cohort"
+    reference:
+      - "ctrl_rep1"
+      - "ctrl_rep2"
+      - "ctrl_rep3"
+    contrast:
+      - "treat_rep1"
+      - "treat_rep2"
+      - "treat_rep3"
+
+  # Second contrast: concise format; `genotype` column defines groups based on
+  # single values.
+  knockout:
+    observation: "genotype"
+    reference: "WT"
+    contrast: "KO"

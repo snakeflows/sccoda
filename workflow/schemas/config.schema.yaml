@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    workflow/schemas/config.schema.yaml
+# Author:  Marcel Schilling <mschilling@ub.edu>
+# Created: 2025-03-24
+# License: GNU All-Permissive License
+# Purpose: Define valid configs for the scCODA Snakemake workflow.
+
+
+###########
+# License #
+###########
+
+# Config JSON Schema YAML file for scCODA Snakemake workflow.
+# Copyright (C) 2025  Marcel Schilling
+
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+###################
+# Schema keywords #
+###################
+
+# Use latest (as of file creation) standard.
+$schema: https://json-schema.org/draft/2020-12/schema
+
+
+######################
+# Schema annotations #
+######################
+
+title: scCODA Snakemake workflow config
+description: >-
+  Valid configuration for scCODA Snakemake workflow.
+  Used to validate the `config/config.yaml` configuration file provided by the
+  user of the scCODA Snakemake workflow.
+
+
+#######################
+# Validation keywords #
+#######################
+
+type: object
+
+properties:
+
+  input:
+    type: object
+    properties: { annotated_scrnaseq_data: { type: string } }
+    required: [ annotated_scrnaseq_data ]
+    additionalProperties: false
+
+  # In the config we allow to define each contrast's reference and contrast
+  # value(s) as a list of strings, or (in the case of a single value only),
+  # alternatively, as a plain string value.
+  # This is a convenience to avoid user error for the common simple case while
+  # still allowing the more complex scenario.
+  # Here, we split that part of the schema into a sub-schema to allow further
+  # constraining it in `workflow/schemas/contrasts.standardized.schema.yaml`
+  # for further validation after standardizing the data.
+  # See `workflow/rules/common.smk` for details.
+  contrasts: { $ref: contrasts.config.schema.yaml }
+
+required: [ input, contrasts ]
+
+additionalProperties: false

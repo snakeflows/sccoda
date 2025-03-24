@@ -1,0 +1,75 @@
+# TODO: Comment!
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    workflow/schemas/config.schema.yaml
+# Author:  Marcel Schilling <mschilling@ub.edu>
+# Created: 2025-03-24
+# License: GNU All-Permissive License
+# Purpose: Define valid configs for the scCODA Snakemake workflow.
+
+
+###########
+# License #
+###########
+
+# Config JSON Schema YAML file for scCODA Snakemake workflow.
+# Copyright (C) 2025  Marcel Schilling
+
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+###################
+# Schema keywords #
+###################
+
+# Use latest (as of file creation) standard.
+$schema: https://json-schema.org/draft/2020-12/schema
+
+
+######################
+# Schema annotations #
+######################
+
+title: scCODA Snakemake workflow standardized contrasts definition
+description: >-
+  Standardized contrasts definition for scCODA Snakemake workflow.
+  Enforces even single observation values for the `reference` and `contrast`
+  properties of each contrast to be wrapped into a list. 
+  Used to validate the contrasts definition provided by the user of the scCODA
+  Snakemake workflow in the `config/config.yaml` configuration after
+  standardization.
+
+
+#######################
+# Validation keywords #
+#######################
+
+# In the config we allow to define each contrast's reference and contrast
+# value(s) as a list of strings, or (in the case of a single value only),
+# alternatively, as a plain string value.
+# This is a convenience to avoid user error for the common simple case while
+# still allowing the more complex scenario.
+# Here, expand (i.e. further constrain) that schema (defined in
+# `workflow/schemas/contrasts.config.schema.yaml`) for further validation after
+# standardizing the data.
+# See `workflow/rules/common.smk` for details.
+
+type: object
+
+allOf:
+  - $ref: contrasts.config.schema.yaml
+
+  - additionalProperties:
+      properties:
+        reference:
+          $ref: "contrasts.config.schema.yaml#/$defs/list_of_strings"
+        contrast:
+          $ref: "contrasts.config.schema.yaml#/$defs/list_of_strings"

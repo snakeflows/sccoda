@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+
+#########
+# About #
+#########
+
+# File:    workflow/Snakefile
+# Author:  Marcel Schilling <mschilling@ub.edu>
+# Created: 2025-03-24
+# License: GNU Affero General Public License version 3 or later
+# Purpose: Main Snakefile for the scCODA Snakemake workflow.
+
+
+###########
+# License #
+###########
+
+# Main Snakefile for scCODA Snakemake workflow.
+# Copyright (C) 2025  Marcel Schilling
+#
+# This file is part of the scCODA Snakemake workflow.
+# The scCODA Snakemake workflow is free software: you can redistribute it
+# and/or modify it under the terms of the GNU Affero General Public License
+# as published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
+###########
+# Imports #
+###########
+
+# Enable setting a minimum Snakemake version supported by the workflow.
+from snakemake.utils import min_version
+
+
+#############################
+# Minimum Snakemake version #
+#############################
+
+# This workflow specifies the use of conda via the `software-deployment-method`
+# parameter that was introduced in Snakemake 8.
+# It was tested with version 8.30.0 but a search through the changelog for
+# features added in-between did not reveal anything that should affect this
+# workflow.
+min_version("8.0.0")
+
+
+#################
+# Configuration #
+#################
+
+# Follow the standardized workflow structure (see
+# https://snakemake.readthedocs.io/en/stable/snakefiles/deployment.html#distribution-and-reproducibility)
+configfile: "config/config.yaml"
+
+
+#########
+# Rules #
+#########
+
+# Global setup of Snakemake workflow setup (common to all rules).
+include: "rules/common.smk"

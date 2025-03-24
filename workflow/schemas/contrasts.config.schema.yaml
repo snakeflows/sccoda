@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    workflow/schemas/config.schema.yaml
+# Author:  Marcel Schilling <mschilling@ub.edu>
+# Created: 2025-03-24
+# License: GNU All-Permissive License
+# Purpose: Define valid configs for the scCODA Snakemake workflow.
+
+
+###########
+# License #
+###########
+
+# Config JSON Schema YAML file for scCODA Snakemake workflow.
+# Copyright (C) 2025  Marcel Schilling
+
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+###################
+# Schema keywords #
+###################
+
+# Use latest (as of file creation) standard.
+$schema: https://json-schema.org/draft/2020-12/schema
+
+
+######################
+# Schema annotations #
+######################
+
+title: scCODA Snakemake workflow contrasts config
+description: >-
+  Standardized contrasts definition for scCODA Snakemake workflow.
+  Allows the `reference` and `contrast` properties of each contrast to be
+  either a list of strings (observation values) or just a string (single
+  observation value).
+  Used to validate the `contrasts` property defined in the `config/config.yaml`
+  configuration file provided by the user of the scCODA Snakemake workflow.
+
+
+#######################
+# Validation keywords #
+#######################
+
+# In the config we allow to define each contrast's reference and contrast
+# value(s) as a list of strings, or (in the case of a single value only),
+# alternatively, as a plain string value.
+# This is a convenience to avoid user error for the common simple case while
+# still allowing the more complex scenario.
+# Here, we define both options as sub-schemas to increase readability and
+# enable re-using the same definitions in the further constraint schema in
+# `workflow/schemas/contrasts.standardized.schema.yaml` used for further
+# validation after standardizing the data.
+# See `workflow/rules/common.smk` for details.
+$defs:
+  list_of_strings:
+    type: array
+    items: { type: string }
+    uniqueItems: true
+  list_or_string:
+    oneOf:
+      - type: string
+      - $ref: "#/$defs/list_of_strings"
+
+type: object
+
+
+# Each top-level property represents a contrast.
+# Thus, the property keys are the contrast names and therefore unknown.
+# Still, each of the values must by a valid contrast definition.
+# This is why we treat (and constrain) those (i.e. effectively all top-level)
+# properties as 'additional' properties.
+additionalProperties:
+  type: object
+  properties:
+    observation: { type: string }
+    reference:   { $ref: "#/$defs/list_or_string" }
+    contrast:    { $ref: "#/$defs/list_or_string" }
+  required: [ observation, reference, contrast ]
+  additionalProperties: false
+
+minProperties: 1

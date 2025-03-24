@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    workflow/envs/global.yaml
+# Author:  Marcel Schilling <mschilling@ub.edu>
+# Created: 2025-03-24
+# License: GNU All-Permissive License
+# Purpose: Define conda environment to be in injected into the Python
+#          environment running Snakemake itself for the scCODA Snakemake
+#          workflow.
+
+
+###########
+# License #
+###########
+
+# Global conda environment for scCODA Snakemake workflow.
+# Copyright (C) 2025  Marcel Schilling
+#
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+############
+# Channels #
+############
+
+channels:
+  - conda-forge
+  - nodefaults
+
+
+############
+# Packages #
+############
+
+dependencies:
+  # Required to read the input H5ad file to verify available observations etc.
+  - h5py
+
+  # Required to read the input H5ad file element-wise to increase performance.
+  - anndata
