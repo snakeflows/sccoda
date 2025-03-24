@@ -42,8 +42,8 @@ file](config.yaml) according to the comments in that file.
 ---
 ## Table of contents
 
-* [Input data configuration][#input-data-configuration]
-* [Definition of contrasts][#definitions-of-contrasts]
+* [Input data configuration](#input-data-configuration)
+* [Definition of contrasts](#definitions-of-contrasts)
 ---
 
 

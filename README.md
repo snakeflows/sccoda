@@ -35,8 +35,8 @@ SPDX-License-Identifier: FSFAP
 
 # scCODA Snakemake workflow
 
-A [Snakemake](snakemake) [workflow](snakemake-workflow-catalog) to run
-[scCODA](sccoda).
+A [Snakemake][snakemake] [workflow][snakemake-workflow-catalog] to run
+[scCODA][sccoda].
 
 **Note: This workflow is currently under development**.
 
@@ -44,10 +44,10 @@ A [Snakemake](snakemake) [workflow](snakemake-workflow-catalog) to run
 ---
 ## Table of contents
 
-* [License][#license]
-* [Usage][#usage]
-* [Installation][#installation]
-* [Citation][#citation]
+* [License](#license)
+* [Usage](#usage)
+* [Installation](#installation)
+* [Citation](#citation)
 ---
 
 
