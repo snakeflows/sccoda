@@ -230,8 +230,8 @@ more general (list-based) syntax enabling to support more complex cases.
 [#]: # ( References )
 [#]: # (############)
 
-[h5ad]: "https://anndata.readthedocs.io/en/stable/fileformat-prose.htmlh" "H5ad file specification"
-[anndata]: "https://anndata.readthedocs.io" "AnnData home page"
-[snakemake-configfile]: "https://snakemake.readthedocs.io/en/stable/executing/cli.html#all-options" "Snakemake CLI parameters documentation"
-[snakemake-modules]: "https://snakemake.readthedocs.io/en/stable/snakefiles/modularization.html#modules" "Snakemake modules documentation"
-[yaml-spec]: "https://yaml.org/spec/" "YAML specification"
+[h5ad]: https://anndata.readthedocs.io/en/stable/fileformat-prose.htmlh "H5ad file specification"
+[anndata]: https://anndata.readthedocs.io "AnnData home page"
+[snakemake-configfile]: https://snakemake.readthedocs.io/en/stable/executing/cli.html#all-options "Snakemake CLI parameters documentation"
+[snakemake-modules]: https://snakemake.readthedocs.io/en/stable/snakefiles/modularization.html#modules "Snakemake modules documentation"
+[yaml-spec]: https://yaml.org/spec/ "YAML specification"
