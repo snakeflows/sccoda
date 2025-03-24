@@ -42,8 +42,8 @@ file](config.yaml) according to the comments in that file.
 ---
 ## Table of contents
 
-* [Input data configuration](#input-data-configuration)
-* [Definition of contrasts](#definitions-of-contrasts)
+* [Input data configuration][#input-data-configuration]
+* [Definition of contrasts][#definitions-of-contrasts]
 ---
 
 
@@ -53,7 +53,7 @@ The `input` section of [the `config.yaml` file](config.yaml) specifies the
 input data for scCODA.
 
 The `annotated_scrnaseq_data` field is requiered and must point to a valid (and
-readable) [H5ad](h5ad) file containing an [AnnData](anndata) object with the
+readable) [H5ad][h5ad] file containing an [AnnData][anndata] object with the
 (previously) annotated scRNA-seq data to run scCODA on.
 
 Throughout the workflow documentation this file might also be referred to
@@ -62,12 +62,12 @@ simply as '*the input H5ad file*'.
 To run the workflow on several datasets, either:
 
 * provide an input H5ad file with all dataset analyzed jointly and define
-  several 'contrasts' (see [below](#definition-of-contrasts)) for the
+  several 'contrasts' (see [below][#definition-of-contrasts]) for the
   corresponding sub-sets of cells, or
 * run the workflow independently for each dataset (for example by providing
   alternative [`config.yaml`](config.yaml) files using Snakemake's
-  [`--configfile`](snakemake-configfile) parameter or by wrapping this workflow
-  as a [module](snakemake-modules) into a higher-level Snakefile that handles
+  [`--configfile`][snakemake-configfile] parameter or by wrapping this workflow
+  as a [module][snakemake-modules] into a higher-level Snakefile that handles
   the different datasets along with their specific input/output paths etc.).
 
 ### Examples:
@@ -105,7 +105,7 @@ contrast) against the 'reference' group.
 The assignment of each cell to either of these to groups (if any) is based on a
 (contrast-specific) 'observation' that must exist in (the `obs` element of) the
 `AnnData` object provided by the input H5ad file (see
-[above](#input-data-configuration)).
+[above][#input-data-configuration]).
 
 To refer to a specific contrast (*e.g.* in reports, logs, plots, output file
 names, etc.), it must be given a (unique!) name.
@@ -125,17 +125,17 @@ Cells with any other value of the 'observation' specified by the contrast's
 this specific contrast*.
 Therefore, it is possible to define different contrasts to operate on different
 subsets of the same dataset (*i.e.* the one specified in the input H5ad file
-\[see [above](#input-data-configuration)\]).
+\[see [above][#input-data-configuration]\]).
 
 All `observation`s specified for a contrast must refer to existing columns in
 the `AnnData` object stored in [the input H5ad
-file](#input-data-configuration).
+file][#input-data-configuration].
 
 For any given contrast, the `reference` and `contrast` lists must:
 
 1. each contain at least one value,
 2. both contain only values actually observed for the corresponding
-   `observation` in [the input H5ad file](#input-data-configuration),
+   `observation` in [the input H5ad file][#input-data-configuration],
 3. both not contain any value(s) twice, and
 4. not have any value(s) in common (a cell can only be part of *either* the
    'reference' *or* the 'contrast' group of any given contrast, but not both).
@@ -220,7 +220,7 @@ contrasts:
 ```
 
 Note: While the other equivalences illustrated above are directly derived from
-the [YAML specifications](yaml-specs), the last one is a convenience addition
+the [YAML specifications][yaml-specs], the last one is a convenience addition
 specific to this Snakemake workflow to simplify the syntax for the (common)
 case of single-value reference/contrast constrasts while still allowing for the
 more general (list-based) syntax enabling to support more complex cases.

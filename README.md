@@ -44,10 +44,10 @@ A [Snakemake](snakemake) [workflow](snakemake-workflow-catalog) to run
 ---
 ## Table of contents
 
-* [License](#license)
-* [Usage](#usage)
-* [Installation](#installation)
-* [Citation](#citation)
+* [License][#license]
+* [Usage][#usage]
+* [Installation][#installation]
+* [Citation][#citation]
 ---
 
 
@@ -73,11 +73,11 @@ If not, see <https://www.gnu.org/licenses/>.
 ## Usage
 
 The usage of this workflow should eventually be described in the [Snakemake
-Workflow Catalog](workflow-usage-in-snakemake-workflow-catalog).
+Workflow Catalog][workflow-usage-in-snakemake-workflow-catalog].
 
 **Note: The above link won't work until initial publication of the workflow and
 its subsequent inclusion in the [Snakemake Workflow
-Catalog](snakemake-workflow-catalog).**
+Catalog][snakemake-workflow-catalog].**
 
 In short:
 
@@ -87,53 +87,53 @@ In short:
 2. Run `snakemake` from the workflow's root directory.
 
 Note that depending on the specific environment, `snakemake` might require
-additional parameters (like [`--cores`](snakemake-cores) for running on locally
-on the same machine or [`--profile`](snakemake-profile) to submit jobs to
+additional parameters (like [`--cores`][snakemake-cores] for running on locally
+on the same machine or [`--profile`][snakemake-profile] to submit jobs to
 cluster nodes via a scheduler or run in the cloud.
-Please refer to [the Snakemake documentation](snakemake-cli) for details.
+Please refer to [the Snakemake documentation][snakemake-cli] for details.
 
-If you want to use this workflow as a [module](snakemake-modules) in your own
-Snakemake workflow, see [the corresponding documentation](snakemake-modules) for
+If you want to use this workflow as a [module][snakemake-modules] in your own
+Snakemake workflow, see [the corresponding documentation][snakemake-modules] for
 instructions.
 
 
 ## Installation
 
-This workflow is based on [Snakemake](snakemake) and obtains all of its other
-dependencies via [Conda](conda) (which also provides [Snakemake](snakemake)
+This workflow is based on [Snakemake](snakemake] and obtains all of its other
+dependencies via [Conda][conda] (which also provides [Snakemake][snakemake]
 itself.
 It was developed/tested on 64-bit GNU/Linux and provides package pinnings for
 improved reproducibility for that platform only.
 
 For detailed documentation regarding the use of Snakemake workflows, see [the
-Snakemake Workflow Catalog documentation](snakemake-workflow-catalog-usage) and
+Snakemake Workflow Catalog documentation][snakemake-workflow-catalog-usage] and
 specifically [the deployment section for this
-workflow](snakemake-workflow-catalog-deploy).
+workflow][snakemake-workflow-catalog-deploy].
 
 In short:
 
-1. [Install](conda-install) [Conda](conda):
+1. [Install][conda-install] [Conda][conda]:
 
    ```sh
    bash <(curl 'https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh')
    ```
 
-2. [Install](snakemake-install) [Snakemake](snakemake):
+2. [Install][snakemake-install] [Snakemake][snakemake]:
 
    ```sh
    conda create -c conda-forge -c bioconda -n snakemake snakemake
    conda activate snakemake
    ```
 
-3. Create a local copy of [the workflow](workflow-repo):
+3. Create a local copy of [the workflow][workflow-repo]:
 
    ```sh
    git clone 'https://codeberg.org/mschilli/snakeflow.sccoda.git'
    cd snakeflow.sccoda
    ```
 
-   , or deploy [the workflow](workflow-repo) as [a module](snakemake-modules)
-   via [`Snakedeploy`](snakedeploy):
+   , or deploy [the workflow][workflow-repo] as [a module][snakemake-modules]
+   via [Snakedeploy][snakedeploy]:
 
 
    ```sh
@@ -147,7 +147,7 @@ In short:
 
 This workflow is unpublished so far.
 If you use it for your research, please consider citing [the workflow's
-repository](worflow-repo) in the meantime.
+repository][worflow-repo] in the meantime.
 
 
 
