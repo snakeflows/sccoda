@@ -15,7 +15,7 @@
 [#]: # (#########)
 
 [#]: # (README Markdown file for scCODA Snakemake workflow.)
-[#]: # (Copyright (C) 2025  Marcel Schilling)
+[#]: # (Copyright \(C\) 2025  Marcel Schilling)
 [#]: #
 [#]: # (Copying and distribution of this file, with or without modification,)
 [#]: # (are permitted in any medium without royalty provided the copyright)
