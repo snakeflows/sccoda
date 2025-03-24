@@ -52,7 +52,7 @@ To configure the scCODA Snakemake workflow, simply modify [the
 The `input` section of [the `config.yaml` file](config.yaml) specifies the
 input data for scCODA.
 
-The `annotated_scrnaseq_data` field is requiered and must point to a valid (and
+The `annotated_scrnaseq_data` field is required and must point to a valid (and
 readable) [H5ad][h5ad] file containing an [AnnData][anndata] object with the
 (previously) annotated scRNA-seq data to run scCODA on.
 
@@ -222,7 +222,7 @@ contrasts:
 Note: While the other equivalences illustrated above are directly derived from
 the [YAML specification][yaml-spec], the last one is a convenience addition
 specific to this Snakemake workflow to simplify the syntax for the (common)
-case of single-value reference/contrast constrasts while still allowing for the
+case of single-value reference/contrast contrasts while still allowing for the
 more general (list-based) syntax enabling to support more complex cases.
 
 

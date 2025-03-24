@@ -135,7 +135,7 @@ for key in ["reference", "contrast"]:
 # Validate that annotated scRAN-seq data input file i) exists, ii) is readable,
 # iii) is an HDF5 file, iv) contains an `obs` element that v) contains all
 # observations specified for any contrast to run scCODA on, and vi) has at
-# least one occurence of all of the corresponding `reference` and `contrast`
+# least one occurrence of all of the corresponding `reference` and `contrast`
 # values for each contrast in the respective observation.
 def check_h5ad(input_h5ad, contrasts):
   try:
