@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+SPDX-License-Identifier: FSFAP
+-->
+
+
 [#]: # (#######)
 [#]: # ( About )
 [#]: # (#######)
