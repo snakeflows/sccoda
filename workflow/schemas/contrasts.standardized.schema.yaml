@@ -1,4 +1,3 @@
-# TODO: Comment!
 # SPDX-License-Identifier: FSFAP
 
 
@@ -6,18 +5,21 @@
 # About #
 #########
 
-# File:    workflow/schemas/config.schema.yaml
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-03-24
-# License: GNU All-Permissive License
-# Purpose: Define valid configs for the scCODA Snakemake workflow.
+# File:     workflow/schemas/contrasts.standardized.schema.yaml
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-03-24
+# Modified: 2025-04-08
+# License:  GNU All-Permissive License
+# Purpose:  Define valid contrasts configs after standardizing for the scCODA
+#           Snakemake workflow.
 
 
 ###########
 # License #
 ###########
 
-# Config JSON Schema YAML file for scCODA Snakemake workflow.
+# Standardized contrasts config JSON Schema YAML file for scCODA Snakemake
+# workflow.
 # Copyright (C) 2025  Marcel Schilling
 
 # Copying and distribution of this file, with or without modification,

@@ -6,18 +6,19 @@
 # About #
 #########
 
-# File:    workflow/schemas/config.schema.yaml
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-03-24
-# License: GNU All-Permissive License
-# Purpose: Define valid configs for the scCODA Snakemake workflow.
+# File:     workflow/schemas/contrasts.config.schema.yaml
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-03-24
+# Modified: 2025-04-08
+# License:  GNU All-Permissive License
+# Purpose:  Define valid contrasts configs for the scCODA Snakemake workflow.
 
 
 ###########
 # License #
 ###########
 
-# Config JSON Schema YAML file for scCODA Snakemake workflow.
+# Contrasts config JSON Schema YAML file for scCODA Snakemake workflow.
 # Copyright (C) 2025  Marcel Schilling
 
 # Copying and distribution of this file, with or without modification,
@@ -77,8 +78,8 @@ type: object
 
 # Each top-level property represents a contrast.
 # Thus, the property keys are the contrast names and therefore unknown.
-# Still, each of the values must by a valid contrast definition.
-# This is why we treat (and constrain) those (i.e. effectively all top-level)
+# Still, each of the values must be a valid contrast definition.
+# This is why we treat (and constrain) those (*i.e.* effectively all top-level)
 # properties as 'additional' properties.
 additionalProperties:
   type: object
@@ -89,4 +90,5 @@ additionalProperties:
   required: [ observation, reference, contrast ]
   additionalProperties: false
 
+# At least one contrast is required.
 minProperties: 1
