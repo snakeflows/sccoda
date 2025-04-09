@@ -156,7 +156,7 @@ identifiers:
 ## Definition of contrasts
 
 The purpose of scCODA is to compare cluster (*e.g.* cell types, see
-[above](#cell-type)) distributions in scRNA-seq *across conditions*.
+[above](#cell_type)) distributions in scRNA-seq *across conditions*.
 Thus, part of the required configuration of this workflow is the specification
 of at least one so-called 'contrast'.
 
