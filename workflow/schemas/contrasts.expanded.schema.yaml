@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    workflow/schemas/contrasts.expanded.schema.yaml
+# Author:  Marcel Schilling <mschilling@ub.edu>
+# Created: 2025-04-09
+# License: GNU All-Permissive License
+# Purpose: Define valid contrasts configs after expanding simplified syntax for
+#          the scCODA Snakemake workflow.
+
+
+###########
+# License #
+###########
+
+# Expanded contrasts config JSON Schema YAML file for scCODA Snakemake
+# workflow.
+# Copyright (C) 2025  Marcel Schilling
+
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+###################
+# Schema keywords #
+###################
+
+# Use latest (as of file creation) standard.
+$schema: https://json-schema.org/draft/2020-12/schema
+
+
+######################
+# Schema annotations #
+######################
+
+title: scCODA Snakemake workflow standardized contrasts definition
+description: >-
+  Standardized contrasts definition for scCODA Snakemake workflow.
+  Enforces even single observation values for the `reference` and `contrast`
+  properties of each contrast to be wrapped into a list. 
+  Used to validate the contrasts definition provided by the user of the scCODA
+  Snakemake workflow in the `config/config.yaml` configuration after
+  standardization.
+
+
+#######################
+# Validation keywords #
+#######################
+
+# In the config we allow to define each contrast's reference and contrast
+# value(s) as a list of strings, alternatively (in the case of a single value
+# only), as a plain string value, or as a regular expression.
+# All these can be accompanied by an explicit name, or an implicit name can be
+# implied (for single values, the value itself, otherwise a generic name
+# referring to the contrast's property (*i.e.* `refrence`/`contrast`)).
+# This is a convenience to avoid user error for the common simple case while
+# still allowing the more complex scenario, again allowing a more compact
+# config, while still supporting explicit definitions.
+# Here, expand (*i.e.* further constrain) that schema (defined in
+# `workflow/schemas/contrasts.config.schema.yaml`) for further validation after
+# expanding single value strings to single value string lists and explicitly
+# assigning implicit names.
+# See `workflow/rules/common.smk` for details.
+
+$defs:
+  named_value_list_or_regex:
+    type: object
+    allOf:
+      - $ref: "contrasts.config.schema.yaml#/$defs/value_string_or_list_or_regex"
+      - required: [ name ]
+      - not: { required: [ value ] }
+
+type: object
+
+allOf:
+  - $ref: contrasts.config.schema.yaml
+  - additionalProperties:
+      properties:
+        reference:
+          $ref: "#/$defs/named_value_list_or_regex"
+        contrast:
+          $ref: "#/$defs/named_value_list_or_regex"

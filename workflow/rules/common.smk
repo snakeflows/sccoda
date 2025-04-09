@@ -6,12 +6,13 @@
 # About #
 #########
 
-# File:    workflow/rules/common.smk
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-03-24
-# License: GNU Affero General Public License version 3 or later
-# Purpose: Global setup of Snakemake workflow setup (common to all
-#          rules) for the scCODA Snakemake workflow.
+# File:     workflow/rules/common.smk
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-03-24
+# Modified: 2025-04-09
+# License:  GNU Affero General Public License version 3 or later
+# Purpose:  Global setup of Snakemake workflow setup (common to all
+#           rules) for the scCODA Snakemake workflow.
 
 
 ###########
@@ -62,6 +63,9 @@ from h5py import File as h5file
 # Enable reading the input H5ad file element-wise to increase performance.
 from anndata.io import read_elem
 
+# Enable regular expression matching.
+from re import compile as as_regex
+
 
 ##########
 # Config #
@@ -72,28 +76,124 @@ from anndata.io import read_elem
 # `workflow/schemas/config.schema.yaml`.
 validate(config, schema = "../schemas/config.schema.yaml")
 
-# The config schema allows to define each contrast's reference and contrast
-# value(s) as a list of strings, or (in the case of a single value only),
-# alternatively, as a plain string value.
+# In the config we allow to define each contrast's reference and contrast
+# value(s) as a list of strings, alternatively (in the case of a single value
+# only), as a plain string value, or as a regular expression.
+# All these can be accompanied by an explicit name, or an implicit name can be
+# implied (for single values, the value itself, otherwise a generic name
+# referring to the contrast's property (*i.e.* `refrence`/`contrast`).
 # This is a convenience to avoid user error for the common simple case while
-# still allowing the more complex scenario.
+# still allowing the more complex scenario, again allowing a more compact
+# config, while still supporting explicit definitions.
 # Here, the simple case is generalized to the more complex one to simplify the
 # downstream code by ensuring the values are lists of strings always.
 # For an extra level of certainty, a more strict schema is used to verify the
 # generalized contrasts config.
-for second_try in range(2):
+
+# (Higher order) helper function to standardize the contrasts data if (and only
+# if) they don't match the target format (defined in a given schema file)
+# already.
+# The actual standardization is performed with the given function and
+# additional keyword arguments are can be down, if needed.
+# Finally, a second validation attempt of the target schema must succeed to
+# avoid an error.
+def _standardize_contrasts(contrasts_dict, schema_file, standardize_value_fun,
+                           **kwargs):
+  for second_try in range(2):
+    try:
+      validate(contrasts_dict, schema = schema_file)
+    # Note: `snakemake.utils.validate` catches the underlying
+    # `jsonschema.exceptions.ValidationError` and raises a `WorkflowError`
+    # instead.
+    except WorkflowError as validation_error:
+      if second_try: raise validation_error
+      for contrast, values in contrasts_dict.items():
+        for key in ["reference", "contrast"]:
+          standardize_value_fun(values, key, contrast, **kwargs)
+
+# Helper function to expand single contrast value strings into single value
+# string lists re-using the values as names.
+# Additionally, if a contrast value list or regular expression (see below) is
+# unnamed, the value's key (`reference`/`contrast`) is used as name.
+def _expand_contrast_value(contrast_data, value_key, *args):
+  value = contrast_data[value_key]
+  if isinstance(value, str):
+    contrast_data[value_key] = { "name": value, "values": [ value ] }
+    return
+  if isinstance(value, list):
+    contrast_data[value_key] = { "name": value_key, "values": value }
+    return
+  if "value" in value:
+    value["values"] = [ value["value"] ]
+    del value["value"]
+  if not "name" in value:
+    value["name"] = value_key
+
+# Apply (and verify) contrasts data standardization as per the above helper
+# functions.
+_standardize_contrasts(contrasts_dict=config["contrasts"],
+                       schema_file="../schemas/contrasts.expanded.schema.yaml",
+                       standardize_value_fun=_expand_contrast_value)
+del _expand_contrast_value
+
+# The config schema allows to define each contrast's reference and contrast
+# value(s) by (named) value(s) (see above), or, alternatively, using a regular
+# expression.
+# This is a convenience to allow for more compact configurations while still
+# allowing more explicit definitions.
+# Here, the regular expression case is generalized to the more explicit one to
+# simplify the downstream code by ensuring the values are named lists of
+# strings always.
+# As above, an (even) more strict schema is used to verify the generalized
+# contrasts config.
+
+# Validate that annotated scRNA-seq data input file i) exists, ii) is readable,
+# iii) is an HDF5 file, and iv) contains an `obs` element.
+# Load these observation data (*i.e.* cell metadata) from the input H5ad file.
+def _load_obs(input_h5ad):
   try:
-    validate(config["contrasts"],
-             schema = "../schemas/contrasts.standardized.schema.yaml")
-  # Note: `snakemake.utils.validate` catches the underlying
-  # `jsonschema.exceptions.ValidationError` and raises a `WorkflowError`
-  # instead.
-  except WorkflowError as validation_error:
-    if second_try: raise validation_error
-    for contrast, values in config["contrasts"].items():
-      for key in ["reference", "contrast"]:
-        if not isinstance(values[key], list):
-          config["contrasts"][contrast][key] = [values[key]]
+    h5ad = h5file(input_h5ad, mode = 'r')
+  except OSError:
+    raise  WorkflowError(f"Failed to open input H5ad file `{input_h5ad}`!")
+  with h5ad:
+    try:
+      return read_elem(h5ad["obs"])
+    except KeyError:
+      raise  WorkflowError(f"Input H5ad file `{input_h5ad}` does not contain"
+                           " `obs` element!")
+_OBSERVATIONS = _load_obs(config["input"]["annotated_scrnaseq_data"])
+del _load_obs
+
+# Helper function to expand contrast value regular expressions into value
+# string lists based on the values that occur in the observation data loaded
+# from the input H5ad file for the observation defining the contrast of
+# interest.
+def _expand_contrast_value_regex(contrast_data, value_key, contrast, h5ad_obs,
+                                 input_h5ad):
+  value = contrast_data[value_key]
+  if not "regex" in value:
+    return
+  observation = contrast_data["observation"]
+  if not observation in h5ad_obs.columns:
+     raise WorkflowError(f"Observation `{observation}` specified for"
+                         f" (regular-expression-defined) contrast `{contrast}`"
+                         f" does not exist in input H5ad file"
+                         f" `{input_h5ad}`!""")
+  observation_values = set(h5ad_obs[observation])
+  regex = as_regex(value["regex"])
+  value["values"] = [ value for value in observation_values
+                      if regex.match(value) ]
+  del value["regex"]
+
+# Apply (and verify) contrasts data standardization as per the above helper
+# function.
+_standardize_contrasts(contrasts_dict=config["contrasts"],
+                       schema_file="../schemas/contrasts.standardized.schema.yaml",
+                       standardize_value_fun=_expand_contrast_value_regex,
+                       h5ad_obs=_OBSERVATIONS,
+                       input_h5ad=config["input"]["annotated_scrnaseq_data"])
+del _expand_contrast_value_regex
+del _standardize_contrasts
 
 # The above validation ensures (amongst other things) that each contrast's
 # 'reference' and 'contrast' lists do not contain any duplicates within
@@ -106,10 +206,11 @@ for second_try in range(2):
 # 'reference' and 'contrast' definitions.
 for key in ["reference", "contrast"]:
   for contrast, contrast_data in config["contrasts"].items():
-    contrast_data[key] = frozenset(contrast_data[key])
-  if not contrast_data["reference"].isdisjoint(contrast_data["contrast"]):
-    intersection = contrast_data["reference"].intersection(
-      contrast_data["contrast"]
+    contrast_data[key]["values"] = frozenset(contrast_data[key]["values"])
+  if not contrast_data["reference"]["values"].isdisjoint(
+      contrast_data["contrast"]["values"]):
+    intersection = contrast_data["reference"]["values"].intersection(
+      contrast_data["contrast"]["values"]
     )
     multi_intersection = len(intersection) > 1
     # Cast single value string set to simple string to improve readability of
@@ -132,38 +233,50 @@ for key in ["reference", "contrast"]:
 # Input #
 #########
 
-# Validate that annotated scRAN-seq data input file i) exists, ii) is readable,
-# iii) is an HDF5 file, iv) contains an `obs` element that v) contains all
-# observations specified for any contrast to run scCODA on, and vi) has at
-# least one occurrence of all of the corresponding `reference` and `contrast`
-# values for each contrast in the respective observation.
-def check_h5ad(input_h5ad, contrasts):
-  try:
-    h5ad = h5file(input_h5ad, mode = 'r')
-  except OSError:
-    raise  WorkflowError(f"Failed to open input H5ad file `{input_h5ad}`!")
-  with h5ad:
-    try:
-      obs = read_elem(h5ad["obs"])
-    except KeyError:
-      raise  WorkflowError(f"Input H5ad file `{input_h5ad}` does not contain"
-                           " `obs` element!")
+# Validate that the observation data (*i.e* cell metadata) loaded from the
+# input H5ad (see above) i) contain all identifiers specified in the config as
+# well as ii) all observations specified for any contrast to run scCODA on,
+# iii) has at least one occurrence of all of the corresponding `reference` and
+# `contrast` values for each contrast in the respective observation, and iv)
+# contains identical values of all contrasts' `observation` for all `vars`
+# (*i.e.* cells) of any given sample (identified by the respective identifier).
+def _check_obs(h5ad_obs, identifiers, contrasts, input_h5ad):
+    for identifier_name, identifier in identifiers.items():
+      if not identifier in h5ad_obs.columns:
+        raise WorkflowError(f"Identifier `{identifier}` specified as"
+                           f" `{identifier_name}` does not exist in input"
+                           f" H5ad file `{input_h5ad}`!""")
+    sample_identifier = identifiers["sample"]
     for contrast, contrast_data in contrasts.items():
       observation = contrast_data["observation"]
-      if not observation in obs.columns:
+      if not observation in h5ad_obs.columns:
         raise WorkflowError(f"Observation `{observation}` specified for"
                            f" contrast `{contrast}` does not exist in input"
                            f" H5ad file `{input_h5ad}`!""")
-      values = set(obs[observation])
+      observation_values = set(h5ad_obs[observation])
       for key in ["reference", "contrast"]:
-        for value in contrast_data[key]:
-          if not value in values:
+        for value in contrast_data[key]["values"]:
+          if not value in observation_values:
             raise WorkflowError(f"Value `{value}` specified as {key} for"
                                f" contrast `{contrast}` does not exists in"
                                 " the corresponding observation"
                                f" `{observation}` in input H5ad file"
                                f" `{input_h5ad}`!")
-check_h5ad(config["input"]["annotated_scrnaseq_data"], config["contrasts"])
+      sample2obs = h5ad_obs[list(set([sample_identifier, observation]))]
+      sample2obs = sample2obs.drop_duplicates()[sample_identifier]
+      sample2obs_counts = sample2obs.value_counts()
+      for sample, observation_count in sample2obs_counts.to_dict().items():
+        if observation_count > 1:
+          raise WorkflowError(f"Sample `{sample}` (specified via the"
+                             f" identifier `{sample_identifier}`) matches"
+                              " `var`s (*i.e.* cells) with different values"
+                             f" for `{observation}`, the observation specified"
+                             f" for contrast `{contrast}`, in input H5ad file"
+                             f" `{input_h5ad}`!")
+_check_obs(_OBSERVATIONS, config["identifiers"], config["contrasts"],
+           input_h5ad=config["input"]["annotated_scrnaseq_data"])
+del _check_obs
+del _OBSERVATIONS
 
 
 #############

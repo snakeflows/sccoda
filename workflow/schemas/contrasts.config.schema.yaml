@@ -9,7 +9,7 @@
 # File:     workflow/schemas/contrasts.config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-08
+# Modified: 2025-04-09
 # License:  GNU All-Permissive License
 # Purpose:  Define valid contrasts configs for the scCODA Snakemake workflow.
 
@@ -54,12 +54,17 @@ description: >-
 #######################
 
 # In the config we allow to define each contrast's reference and contrast
-# value(s) as a list of strings, or (in the case of a single value only),
-# alternatively, as a plain string value.
+# value(s) as a list of strings, alternatively (in the case of a single value
+# only), as a plain string value, or as a regular expression.
+# All these can be accompanied by an explicit name, or an implicit name can be
+# implied (for single values, the value itself, otherwise a generic name
+# referring to the contrast's property (*i.e.* `refrence`/`contrast`).
 # This is a convenience to avoid user error for the common simple case while
-# still allowing the more complex scenario.
-# Here, we define both options as sub-schemas to increase readability and
-# enable re-using the same definitions in the further constraint schema in
+# still allowing the more complex scenario, again allowing a more compact
+# config, while still supporting explicit definitions.
+# Here, we define these options as sub-schemas to increase readability and
+# enable re-using the same definitions in the further constraint schemas in
+# `workflow/schemas/contrasts.expanded.schema.yaml` and
 # `workflow/schemas/contrasts.standardized.schema.yaml` used for further
 # validation after standardizing the data.
 # See `workflow/rules/common.smk` for details.
@@ -67,11 +72,25 @@ $defs:
   list_of_strings:
     type: array
     items: { type: string }
+    minItems: 1
     uniqueItems: true
-  list_or_string:
+  value_string_or_list_or_regex:
+    type: object
+    properties:
+      name: { type: string }
+      value: { type: string }
+      values: { $ref: "#/$defs/list_of_strings" }
+      regex: { type: string }
+    oneOf:
+      - required: [ value ]
+      - required: [ values ]
+      - required: [ regex ]
+    additionalProperties: false
+  string_or_list_or_value:
     oneOf:
       - type: string
       - $ref: "#/$defs/list_of_strings"
+      - $ref: "#/$defs/value_string_or_list_or_regex"
 
 type: object
 
@@ -85,8 +104,8 @@ additionalProperties:
   type: object
   properties:
     observation: { type: string }
-    reference:   { $ref: "#/$defs/list_or_string" }
-    contrast:    { $ref: "#/$defs/list_or_string" }
+    reference:   { $ref: "#/$defs/string_or_list_or_value" }
+    contrast:    { $ref: "#/$defs/string_or_list_or_value" }
   required: [ observation, reference, contrast ]
   additionalProperties: false
 

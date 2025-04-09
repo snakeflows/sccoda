@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-03-24)
+[#]: # (Modified: 2025-04-09)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -43,6 +43,7 @@ To configure the scCODA Snakemake workflow, simply modify [the
 ## Table of contents
 
 * [Input data configuration](#input-data-configuration)
+* [Identifiers selection](#identifiers-selection)
 * [Definition of contrasts](#definition-of-contrasts)
 ---
 
@@ -91,10 +92,71 @@ input:
 ```
 
 
+## Identifiers selection
+
+The input H5ad file (see [above](#input-data-configuration)) must contain
+'observations' (*i.e.* metadata columns) defining which cells to consider (and
+how to group them) when running scCODA.
+
+The (coloumn) names of these observations will be referred to as 'identifiers'
+throughout the workflow documentation must be specified in the section of the
+same name in [the `config.yaml` file](config.yaml).
+
+
+### Identifiers
+
+The following identifiers must be specified and exists in (the `obs` element
+of) the `AnnData` object provided by the input H5ad file (see
+[above](#input-data-configuration)):
+
+
+#### `sample`
+
+Observation name based on which to assign the cells to samples.
+
+Relevant quotes from the corresponding [pertpy][pertpy]
+[documentation][pertpy-sccoda]:
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: Apache-2.0
+SPDX-SnippetCopyrightText: 2023 Johannes Ostner <johannes.ostner@online.de>
+-->
+> The term “samples” in scCODA refers to its statistical meaning.
+> Each sample should contain all cells that were processed under the same
+> conditions (e.g. same subject, treatment, disease status, …), which will be
+> combined into one row of the aggregated data set.
+
+> When creating the aggregated dataset, scCODA will check the uniqueness of
+> each additional covariate.
+> Only if all cells in each sample have the same covariate value, it is
+> possible to assign a value to the whole sample.
+<!--
+SPDX-SnippetEnd
+-->
+
+
+#### `cell_type`
+
+Observation name based on which to assign the cells to cell types (*i.e.*
+groups/clusters for which to test if the distribution of cells into those
+categories changes across condition).
+
+
+### Example:
+
+The identifier selection could look like this:
+
+```yaml
+identifiers:
+  sample: "sample_and_replicate"
+  cell_type: "cluster"
+```
+
+
 ## Definition of contrasts
 
-The purpose of scCODA is to compare cluster (*e.g.* cell type) distributions in
-scRNA-seq *across conditions*.
+The purpose of scCODA is to compare cluster (*e.g.* cell types, see
+[above](#cell-type)) distributions in scRNA-seq *across conditions*.
 Thus, part of the required configuration of this workflow is the specification
 of at least one so-called 'contrast'.
 
@@ -114,31 +176,53 @@ to be defined:
 
 1. `observation`: name of the 'observation' to subset/split the cells by (see
    above),
-2. `reference`: (list of) value(s) of the given 'observation' that define(s)
-   the 'reference' group of cells (see above), and
-3. `contrast`: (list of) value(s) of the given 'observation' that define(s) the
+2. `reference`:  value(s) of the given 'observation' that define(s) the
+   'reference' group of cells (see above), and
+3. `contrast`: value(s) of the given 'observation' that define(s) the
    'contrast' group of cells (see above).
 
+To specify the value(s) of the `reference` and `contrast`, respectively,
+exactly one of the following options must be chosen:
+
+1. `value`: single value
+2. `values`: list of values
+3. `regex`: [regular expression](python-howto-regex)
+
+Additionally, the resulting set of values (*i.e.* 'condition') can (optionally)
+be named using a `name` field.
+Otherwise, in the case of a single value (see above), that value will
+implicitly be (re-)used as name and for the list and regular expression cases,
+a generic name ('reference' or 'contrast', respectively) will be used for the
+corresponding the value set.
+Except when defining the value(s) by a regular expression, when not explicitly
+specifying a `name`, the value(s) can be directly assigned to the corresponding
+(`reference` or `contrast`) field (without explicitly using the
+`value`/`values` property).
+See [the examples below](#examples-1) for clarification.
+
 Cells with any other value of the 'observation' specified by the contrast's
-`observation` property (besides the ones listed in the corresponding
-`reference` or `contrast` lists) will be excluded from the scCODA analysis *for
-this specific contrast*.
+`observation` property (besides the ones defined as value(s) of the
+corresponding `reference` or `contrast`) will be excluded from the scCODA
+analysis *for this specific contrast*.
 Therefore, it is possible to define different contrasts to operate on different
 subsets of the same dataset (*i.e.* the one specified in the input H5ad file
 \[see [above](#input-data-configuration)\]).
 
-All `observation`s specified for a contrast must refer to existing columns in
-the `AnnData` object stored in [the input H5ad
+All `observation`s specified for any contrast must refer to existing columns in
+(the `obs` element of) the `AnnData` object stored in [the input H5ad
 file](#input-data-configuration).
 
-For any given contrast, the `reference` and `contrast` lists must:
+Finally, for any given contrast, the `reference` and `contrast` value(s) must:
 
-1. each contain at least one value,
+1. each contain/match at least one value,
 2. both contain only values actually observed for the corresponding
-   `observation` in [the input H5ad file](#input-data-configuration),
-3. both not contain any value(s) twice, and
-4. not have any value(s) in common (a cell can only be part of *either* the
-   'reference' *or* the 'contrast' group of any given contrast, but not both).
+   `observation` in [the input H5ad file](#input-data-configuration) (or a
+   regular expression),
+3. both not contain/match any value(s) twice, and
+4. not have any (matched) value(s) in common (a cell can only be part of
+   *either* the 'reference' *or* the 'contrast' group of any given contrast,
+   but not both).
+
 
 ### Examples:
 
@@ -149,23 +233,25 @@ contrasts:
   treatmentA:
     observation: "cohort"
     reference:
-      - "ctrl_rep1"
-      - "ctrl_rep2"
-      - "ctrl_rep3"
+      name: "ctrl"
+      values:
+        - "ctrl_rep1"
+        - "ctrl_rep2"
+        - "ctrl_rep3"
     contrast:
-      - "treatA_rep1"
-      - "treatA_rep2"
-      - "treatA_rep3"
+      name: "treatA"
+      values:
+        - "treatA_rep1"
+        - "treatA_rep2"
+        - "treatA_rep3"
   treatmentB:
     observation: "cohort"
     reference:
-      - "ctrl_rep1"
-      - "ctrl_rep2"
-      - "ctrl_rep3"
+      name: "ctrl"
+      regex: "^ctrl_rep"
     contrast:
-      - "treatB_rep1"
-      - "treatB_rep2"
-      - "treatB_rep3"
+      name: "treatB"
+      regex: "^treatB_rep"
 ```
 
 Note that all of the following definitions are equivalent:
@@ -176,9 +262,13 @@ contrasts:
   ko_vs_wt:
     observation: "genotype"
     reference:
-      - "WT"
+      name: "WT"
+      values:
+        - "WT"
     contrast:
-      - "KO"
+      name: "KO"
+      values:
+        - "KO"
 ```
 
 ```yaml
@@ -187,9 +277,13 @@ contrasts:
   ko_vs_wt:
     observation: genotype
     reference:
-      - WT
+      name: WT
+      values:
+        - WT
     contrast:
-      - KO
+      name: KO
+      values:
+        - KO
 ```
 
 ```yaml
@@ -197,8 +291,12 @@ contrasts:
 contrasts:
   ko_vs_wt:
     observation: genotype
-    reference: [ WT ]
-    contrast: [ KO ]
+    reference:
+      name: WT
+      values: [ WT ]
+    contrast:
+      name: KO
+      values: [ KO ]
 ```
 
 ```yaml
@@ -206,12 +304,48 @@ contrasts:
 contrasts:
   ko_vs_wt:
     observation: genotype
-    reference: [WT]
-    contrast: [KO]
+    reference:
+      name: WT
+      values: [WT]
+    contrast:
+      name: KO
+      values: [KO]
 ```
 
 ```yaml
 # single (unquoted) string value
+# Note the switch from `values` to `value`!
+contrasts:
+  ko_vs_wt:
+    observation: genotype
+    reference:
+      name: WT
+      value: WT
+    contrast:
+      name: KO
+      value: KO
+```
+
+```yaml
+# inline definition of properties
+contrasts:
+  ko_vs_wt:
+    observation: genotype
+    reference: { name: WT, value: WT }
+    contrast: { name: KO,  value: KO }
+```
+
+```yaml
+# implicit names for single values
+contrasts:
+  ko_vs_wt:
+    observation: genotype
+    reference: { value: WT }
+    contrast: { value: KO }
+```
+
+```yaml
+# implicit `value` keyword for single values with implicit names
 contrasts:
   ko_vs_wt:
     observation: genotype
@@ -219,11 +353,12 @@ contrasts:
     contrast: KO
 ```
 
-Note: While the other equivalences illustrated above are directly derived from
-the [YAML specification][yaml-spec], the last one is a convenience addition
+Note: While most of the equivalences illustrated above are directly derived from
+the [YAML specification][yaml-spec], some are convenience additions
 specific to this Snakemake workflow to simplify the syntax for the (common)
 case of single-value reference/contrast contrasts while still allowing for the
-more general (list-based) syntax enabling to support more complex cases.
+more general (list- or regular-expression-based) syntax to support more complex
+cases.
 
 
 [#]: # (############)
@@ -235,3 +370,6 @@ more general (list-based) syntax enabling to support more complex cases.
 [snakemake-configfile]: https://snakemake.readthedocs.io/en/stable/executing/cli.html#all-options "Snakemake CLI parameters documentation"
 [snakemake-modules]: https://snakemake.readthedocs.io/en/stable/snakefiles/modularization.html#modules "Snakemake modules documentation"
 [yaml-spec]: https://yaml.org/spec/ "YAML specification"
+[pertpy]: https://pertpy.readthedocs.io "Pertpy home page"
+[pertpy-sccoda]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html "Pertpy scCODA tutorial"
+[python-howto-regex]: https://docs.python.org/3/howto/regex.html "Python regular expression HOWTO"

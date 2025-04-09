@@ -6,11 +6,12 @@
 # About #
 #########
 
-# File:    workflow/schemas/config.schema.yaml
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-03-24
-# License: GNU All-Permissive License
-# Purpose: Define valid configs for the scCODA Snakemake workflow.
+# File:     workflow/schemas/config.schema.yaml
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-03-24
+# Modified: 2025-04-09
+# License:  GNU All-Permissive License
+# Purpose:  Define valid configs for the scCODA Snakemake workflow.
 
 
 ###########
@@ -59,17 +60,30 @@ properties:
     required: [ annotated_scrnaseq_data ]
     additionalProperties: false
 
+  identifiers:
+    type: object
+    properties:
+      cell_type: { type: string }
+      sample: { type: string }
+    required: [ cell_type, sample ]
+    additionalProperties: false
+
   # In the config we allow to define each contrast's reference and contrast
-  # value(s) as a list of strings, or (in the case of a single value only),
-  # alternatively, as a plain string value.
+  # value(s) as a list of strings, alternatively (in the case of a single value
+  # only), as a plain string value, or as a regular expression.
+  # All these can be accompanied by an explicit name, or an implicit name can
+  # be implied (for single values, the value itself, otherwise a generic name
+  # referring to the contrast's property (*i.e.* `refrence`/`contrast`)).
   # This is a convenience to avoid user error for the common simple case while
-  # still allowing the more complex scenario.
+  # still allowing the more complex scenario, again allowing a more compact
+  # config, while still supporting explicit definitions.
   # Here, we split that part of the schema into a sub-schema to allow further
-  # constraining it in `workflow/schemas/contrasts.standardized.schema.yaml`
-  # for further validation after standardizing the data.
+  # constraining it in `workflow/schemas/contrasts.expanded.schema.yaml` and
+  # `workflow/schemas/contrasts.standardized.schema.yaml` for further
+  # validation after standardizing the data.
   # See `workflow/rules/common.smk` for details.
   contrasts: { $ref: contrasts.config.schema.yaml }
 
-required: [ input, contrasts ]
+required: [ input, identifiers, contrasts ]
 
 additionalProperties: false

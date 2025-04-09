@@ -8,7 +8,7 @@
 # File:     workflow/schemas/contrasts.standardized.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-08
+# Modified: 2025-04-09
 # License:  GNU All-Permissive License
 # Purpose:  Define valid contrasts configs after standardizing for the scCODA
 #           Snakemake workflow.
@@ -55,14 +55,26 @@ description: >-
 #######################
 
 # In the config we allow to define each contrast's reference and contrast
-# value(s) as a list of strings, or (in the case of a single value only),
-# alternatively, as a plain string value.
+# value(s) as a list of strings, alternatively (in the case of a single value
+# only), as a plain string value, or as a regular expression.
+# All these can be accompanied by an explicit name, or an implicit name can be
+# implied (for single values, the value itself, otherwise a generic name
+# referring to the contrast's property (*i.e.* `refrence`/`contrast`)).
 # This is a convenience to avoid user error for the common simple case while
-# still allowing the more complex scenario.
-# Here, expand (i.e. further constrain) that schema (defined in
-# `workflow/schemas/contrasts.config.schema.yaml`) for further validation after
-# standardizing the data.
+# still allowing the more complex scenario, again allowing a more compact
+# config, while still supporting explicit definitions.
+# Here, expand (*i.e.* further constrain) the schema defined in
+# `workflow/schemas/contrasts.expanded.schema.yaml` for further validation after
+# the final standardization (by expanding regular expressions to value string
+# lists).
 # See `workflow/rules/common.smk` for details.
+
+$defs:
+  named_value_list:
+    type: object
+    allOf:
+      - $ref: "contrasts.expanded.schema.yaml#/$defs/named_value_list_or_regex"
+      - not: { required: [ regex ] }
 
 type: object
 
@@ -72,6 +84,6 @@ allOf:
   - additionalProperties:
       properties:
         reference:
-          $ref: "contrasts.config.schema.yaml#/$defs/list_of_strings"
+          $ref: "#/$defs/named_value_list"
         contrast:
-          $ref: "contrasts.config.schema.yaml#/$defs/list_of_strings"
+          $ref: "#/$defs/named_value_list"

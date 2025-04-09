@@ -51,6 +51,33 @@ input:
   # Path to H5ad file with annotated scRNA-seq data.
   annotated_scrnaseq_data: "input/annotated_scrnaseq_data.h5ad"
 
+# Names of 'observations' (*i.e.* metadata columns) providing information on
+# cells that are relevant to run scCODA.
+identifiers:
+
+  # Observation name based on which to assign the cells to samples.
+  # Relevant quotes from the corresponding pertpy documentation
+  # (https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html):
+# SPDX-SnippetBegin
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-SnippetCopyrightText: 2023 Johannes Ostner <johannes.ostner@online.de>
+  # > The term “samples” in scCODA refers to its statistical meaning.
+  # > Each sample should contain all cells that were processed under the same
+  # > conditions (e.g. same subject, treatment, disease status, …), which will
+  # > be combined into one row of the aggregated data set.
+  #
+  # > When creating the aggregated dataset, scCODA will check the uniqueness of
+  # > each additional covariate.
+  # > Only if all cells in each sample have the same covariate value, it is
+  # > possible to assign a value to the whole sample.
+# SPDX-SnippetEnd
+  sample: "sample_and_replicate"
+
+  # Observation name based on which to assign the cells to cell types (*i.e.*
+  # groups/clusters for which to test if the distribution of cells into those
+  # categories changes across condition).
+  cell_type: "cluster"
+
 
 # Contrasts to run scCODA for (only one required, two examples given, specify
 # as many as needed).
@@ -61,13 +88,17 @@ contrasts:
   treatment:
     observation: "cohort"
     reference:
-      - "ctrl_rep1"
-      - "ctrl_rep2"
-      - "ctrl_rep3"
+      name: "ctrl"
+      values:
+        - "ctrl_rep1"
+        - "ctrl_rep2"
+        - "ctrl_rep3"
     contrast:
-      - "treat_rep1"
-      - "treat_rep2"
-      - "treat_rep3"
+      name: "treat"
+      values:
+        - "treat_rep1"
+        - "treat_rep2"
+        - "treat_rep3"
 
   # Second contrast: concise format; `genotype` column defines groups based on
   # single values:
@@ -75,3 +106,25 @@ contrasts:
     observation: "genotype"
     reference: "WT"
     contrast: "KO"
+
+  # Third contrast: general format; `sex` column identifies groups based on
+  # single values but group names differ from those values:
+  sex:
+    observation: "sex"
+    reference:
+      name: "female"
+      value: "f"
+    contrast:
+      name: "male"
+      value: "m"
+
+  # Fourth contrast: general format; `sample` column identifies groups based on
+  # regular expressions:
+  strain:
+    observation: "sample"
+    reference:
+      name: "strain A"
+      regex: "^a_"
+    contrast:
+      name: "strain B"
+      regex: "^b_"
