@@ -43,7 +43,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: scCODA Snakemake workflow standardized contrasts definition
 description: >-
   Standardized contrasts definition for scCODA Snakemake workflow.
-  Enforces even single observation values for the `reference` and `contrast`
+  Enforces even single observation values for the `reference` and `alternative`
   properties of each contrast to be wrapped into a list. 
   Used to validate the contrasts definition provided by the user of the scCODA
   Snakemake workflow in the `config/config.yaml` configuration after
@@ -54,12 +54,12 @@ description: >-
 # Validation keywords #
 #######################
 
-# In the config we allow to define each contrast's reference and contrast
+# In the config we allow to define each contrast's reference and alternative
 # value(s) as a list of strings, alternatively (in the case of a single value
 # only), as a plain string value, or as a regular expression.
 # All these can be accompanied by an explicit name, or an implicit name can be
 # implied (for single values, the value itself, otherwise a generic name
-# referring to the contrast's property (*i.e.* `refrence`/`contrast`)).
+# referring to the contrast's property (*i.e.* `refrence`/`alternative`)).
 # This is a convenience to avoid user error for the common simple case while
 # still allowing the more complex scenario, again allowing a more compact
 # config, while still supporting explicit definitions.
@@ -85,5 +85,5 @@ allOf:
       properties:
         reference:
           $ref: "#/$defs/named_value_list"
-        contrast:
+        alternative:
           $ref: "#/$defs/named_value_list"

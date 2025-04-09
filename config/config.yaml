@@ -93,7 +93,7 @@ contrasts:
         - "ctrl_rep1"
         - "ctrl_rep2"
         - "ctrl_rep3"
-    contrast:
+    alternative:
       name: "treat"
       values:
         - "treat_rep1"
@@ -105,7 +105,7 @@ contrasts:
   knockout:
     observation: "genotype"
     reference: "WT"
-    contrast: "KO"
+    alternative: "KO"
 
   # Third contrast: general format; `sex` column identifies groups based on
   # single values but group names differ from those values:
@@ -114,7 +114,7 @@ contrasts:
     reference:
       name: "female"
       value: "f"
-    contrast:
+    alternative:
       name: "male"
       value: "m"
 
@@ -125,6 +125,6 @@ contrasts:
     reference:
       name: "strain A"
       regex: "^a_"
-    contrast:
+    alternative:
       name: "strain B"
       regex: "^b_"

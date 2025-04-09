@@ -162,8 +162,8 @@ of at least one so-called 'contrast'.
 
 Each contrast will result in an (independent) run of scCODA splitting (and, if
 applicable, subsetting \[see below\]) the cells into two groups to compare: The
-'reference' group to compare to and the 'contrast' group to compare (or, well,
-contrast) against the 'reference' group.
+'reference' group to compare to and the 'alternative' group to compare (or,
+well, contrast) against the 'reference' group.
 The assignment of each cell to either of these to groups (if any) is based on a
 (contrast-specific) 'observation' that must exist in (the `obs` element of) the
 `AnnData` object provided by the input H5ad file (see
@@ -178,10 +178,10 @@ to be defined:
    above),
 2. `reference`:  value(s) of the given 'observation' that define(s) the
    'reference' group of cells (see above), and
-3. `contrast`: value(s) of the given 'observation' that define(s) the
-   'contrast' group of cells (see above).
+3. `alternative`: value(s) of the given 'observation' that define(s) the
+   'alternative' group of cells (see above).
 
-To specify the value(s) of the `reference` and `contrast`, respectively,
+To specify the value(s) of the `reference` and `alternative`, respectively,
 exactly one of the following options must be chosen:
 
 1. `value`: single value
@@ -192,17 +192,17 @@ Additionally, the resulting set of values (*i.e.* 'condition') can (optionally)
 be named using a `name` field.
 Otherwise, in the case of a single value (see above), that value will
 implicitly be (re-)used as name and for the list and regular expression cases,
-a generic name ('reference' or 'contrast', respectively) will be used for the
-corresponding the value set.
+a generic name ('reference' or 'alternative', respectively) will be used for
+the corresponding the value set.
 Except when defining the value(s) by a regular expression, when not explicitly
 specifying a `name`, the value(s) can be directly assigned to the corresponding
-(`reference` or `contrast`) field (without explicitly using the
+(`reference` or `alternative`) field (without explicitly using the
 `value`/`values` property).
 See [the examples below](#examples-1) for clarification.
 
 Cells with any other value of the 'observation' specified by the contrast's
 `observation` property (besides the ones defined as value(s) of the
-corresponding `reference` or `contrast`) will be excluded from the scCODA
+corresponding `reference` or `alternative`) will be excluded from the scCODA
 analysis *for this specific contrast*.
 Therefore, it is possible to define different contrasts to operate on different
 subsets of the same dataset (*i.e.* the one specified in the input H5ad file
@@ -212,7 +212,8 @@ All `observation`s specified for any contrast must refer to existing columns in
 (the `obs` element of) the `AnnData` object stored in [the input H5ad
 file](#input-data-configuration).
 
-Finally, for any given contrast, the `reference` and `contrast` value(s) must:
+Finally, for any given contrast, the `reference` and `alternative` value(s)
+must:
 
 1. each contain/match at least one value,
 2. both contain only values actually observed for the corresponding
@@ -220,7 +221,7 @@ Finally, for any given contrast, the `reference` and `contrast` value(s) must:
    regular expression),
 3. both not contain/match any value(s) twice, and
 4. not have any (matched) value(s) in common (a cell can only be part of
-   *either* the 'reference' *or* the 'contrast' group of any given contrast,
+   *either* the 'reference' *or* the 'alternative' group of any given contrast,
    but not both).
 
 
@@ -238,7 +239,7 @@ contrasts:
         - "ctrl_rep1"
         - "ctrl_rep2"
         - "ctrl_rep3"
-    contrast:
+    alternative:
       name: "treatA"
       values:
         - "treatA_rep1"
@@ -249,7 +250,7 @@ contrasts:
     reference:
       name: "ctrl"
       regex: "^ctrl_rep"
-    contrast:
+    alternative:
       name: "treatB"
       regex: "^treatB_rep"
 ```
@@ -265,7 +266,7 @@ contrasts:
       name: "WT"
       values:
         - "WT"
-    contrast:
+    alternative:
       name: "KO"
       values:
         - "KO"
@@ -280,7 +281,7 @@ contrasts:
       name: WT
       values:
         - WT
-    contrast:
+    alternative:
       name: KO
       values:
         - KO
@@ -294,7 +295,7 @@ contrasts:
     reference:
       name: WT
       values: [ WT ]
-    contrast:
+    alternative:
       name: KO
       values: [ KO ]
 ```
@@ -307,7 +308,7 @@ contrasts:
     reference:
       name: WT
       values: [WT]
-    contrast:
+    alternative:
       name: KO
       values: [KO]
 ```
@@ -321,7 +322,7 @@ contrasts:
     reference:
       name: WT
       value: WT
-    contrast:
+    alternative:
       name: KO
       value: KO
 ```
@@ -332,7 +333,7 @@ contrasts:
   ko_vs_wt:
     observation: genotype
     reference: { name: WT, value: WT }
-    contrast: { name: KO,  value: KO }
+    alternative: { name: KO,  value: KO }
 ```
 
 ```yaml
@@ -341,7 +342,7 @@ contrasts:
   ko_vs_wt:
     observation: genotype
     reference: { value: WT }
-    contrast: { value: KO }
+    alternative: { value: KO }
 ```
 
 ```yaml
@@ -350,15 +351,15 @@ contrasts:
   ko_vs_wt:
     observation: genotype
     reference: WT
-    contrast: KO
+    alternative: KO
 ```
 
 Note: While most of the equivalences illustrated above are directly derived from
 the [YAML specification][yaml-spec], some are convenience additions
 specific to this Snakemake workflow to simplify the syntax for the (common)
-case of single-value reference/contrast contrasts while still allowing for the
-more general (list- or regular-expression-based) syntax to support more complex
-cases.
+case of single-value reference/alternative contrasts while still allowing for
+the more general (list- or regular-expression-based) syntax to support more
+complex cases.
 
 
 [#]: # (############)

@@ -76,12 +76,12 @@ from re import compile as as_regex
 # `workflow/schemas/config.schema.yaml`.
 validate(config, schema = "../schemas/config.schema.yaml")
 
-# In the config we allow to define each contrast's reference and contrast
+# In the config we allow to define each contrast's reference and alternative
 # value(s) as a list of strings, alternatively (in the case of a single value
 # only), as a plain string value, or as a regular expression.
 # All these can be accompanied by an explicit name, or an implicit name can be
 # implied (for single values, the value itself, otherwise a generic name
-# referring to the contrast's property (*i.e.* `refrence`/`contrast`).
+# referring to the contrast's property (*i.e.* `refrence`/`alternative`).
 # This is a convenience to avoid user error for the common simple case while
 # still allowing the more complex scenario, again allowing a more compact
 # config, while still supporting explicit definitions.
@@ -108,13 +108,13 @@ def _standardize_contrasts(contrasts_dict, schema_file, standardize_value_fun,
     except WorkflowError as validation_error:
       if second_try: raise validation_error
       for contrast, values in contrasts_dict.items():
-        for key in ["reference", "contrast"]:
+        for key in ["reference", "alternative"]:
           standardize_value_fun(values, key, contrast, **kwargs)
 
 # Helper function to expand single contrast value strings into single value
 # string lists re-using the values as names.
 # Additionally, if a contrast value list or regular expression (see below) is
-# unnamed, the value's key (`reference`/`contrast`) is used as name.
+# unnamed, the value's key (`reference`/`alternative`) is used as name.
 def _expand_contrast_value(contrast_data, value_key, *args):
   value = contrast_data[value_key]
   if isinstance(value, str):
@@ -136,7 +136,7 @@ _standardize_contrasts(contrasts_dict=config["contrasts"],
                        standardize_value_fun=_expand_contrast_value)
 del _expand_contrast_value
 
-# The config schema allows to define each contrast's reference and contrast
+# The config schema allows to define each contrast's reference and alternative
 # value(s) by (named) value(s) (see above), or, alternatively, using a regular
 # expression.
 # This is a convenience to allow for more compact configurations while still
@@ -196,21 +196,21 @@ del _expand_contrast_value_regex
 del _standardize_contrasts
 
 # The above validation ensures (amongst other things) that each contrast's
-# 'reference' and 'contrast' lists do not contain any duplicates within
+# 'reference' and 'alternative' lists do not contain any duplicates within
 # themselves.
 # Since their order is irrelevant, `set` is a more appropriate type for these
 # values.
 # Since the config is meant to remain constant throughout the workflow anyway,
 # `frozenset`s appears to be even more appropriate.
 # Those casts also enable to check for overlaps between each contrast's
-# 'reference' and 'contrast' definitions.
-for key in ["reference", "contrast"]:
+# 'reference' and 'alternative' definitions.
+for key in ["reference", "alternative"]:
   for contrast, contrast_data in config["contrasts"].items():
     contrast_data[key]["values"] = frozenset(contrast_data[key]["values"])
   if not contrast_data["reference"]["values"].isdisjoint(
-      contrast_data["contrast"]["values"]):
+      contrast_data["alternative"]["values"]):
     intersection = contrast_data["reference"]["values"].intersection(
-      contrast_data["contrast"]["values"]
+      contrast_data["alternative"]["values"]
     )
     multi_intersection = len(intersection) > 1
     # Cast single value string set to simple string to improve readability of
@@ -219,11 +219,11 @@ for key in ["reference", "contrast"]:
       intersection = list(intersection)[0]
     raise WorkflowError(
       f"Contrast `{contrast}` has overlapping definitions of the corresponding"
-      " `reference` and `contrast` sets!\n"
+      " `reference` and `alternative` sets!\n"
       f"The following value" + ("s" if multi_intersection else "") + " of"
      f" observation `{contrast_data['observation']}` simultaneously declare" +
       ("" if multi_intersection else "s") + " the corresponding cell(s) to be"
-      " part of both, the `reference` *and* the `contrast` sets of contrast"
+      " part of both, the `reference` *and* the `alternative` sets of contrast"
      f" `{contrast}`:" + (("\n - `" + "`\n - `".join(intersection) + "`")
                           if multi_intersection else f" `{intersection}`")
     )
@@ -237,7 +237,7 @@ for key in ["reference", "contrast"]:
 # input H5ad (see above) i) contain all identifiers specified in the config as
 # well as ii) all observations specified for any contrast to run scCODA on,
 # iii) has at least one occurrence of all of the corresponding `reference` and
-# `contrast` values for each contrast in the respective observation, and iv)
+# `alternative` values for each contrast in the respective observation, and iv)
 # contains identical values of all contrasts' `observation` for all `vars`
 # (*i.e.* cells) of any given sample (identified by the respective identifier).
 def _check_obs(h5ad_obs, identifiers, contrasts, input_h5ad):
@@ -254,7 +254,7 @@ def _check_obs(h5ad_obs, identifiers, contrasts, input_h5ad):
                            f" contrast `{contrast}` does not exist in input"
                            f" H5ad file `{input_h5ad}`!""")
       observation_values = set(h5ad_obs[observation])
-      for key in ["reference", "contrast"]:
+      for key in ["reference", "alternative"]:
         for value in contrast_data[key]["values"]:
           if not value in observation_values:
             raise WorkflowError(f"Value `{value}` specified as {key} for"
