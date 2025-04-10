@@ -129,7 +129,7 @@ properties:
     default:
       plot:
         cell_composition:
-          boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
+          boxplots: { y_scale: log10, palette: BuPu, add_dots: True }
       h5ad: { read: { backed: r }, write: { compression: gzip } }
     additionalProperties: false
 
