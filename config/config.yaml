@@ -153,7 +153,7 @@ contrasts:
 #      # Cell composition boxplot params.
 #      # See https://pertpy.readthedocs.io/en/latest/usage/tools/pertpy.tools.Sccoda.html#plot-boxplots
 #      # for all supported parameters and their documentation (including
-#      # default values for parameters not listed below),
+#      # default values for parameters not listed below).
 #      boxplots:
 #        y_scale: "log10"
 #        palette: "BuPu"
