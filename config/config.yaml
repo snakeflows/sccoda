@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-09
+# Modified: 2025-04-10
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -128,3 +128,32 @@ contrasts:
     alternative:
       name: "strain B"
       regex: "^b_"
+
+
+#######################
+# Optional parameters #
+#######################
+
+# The following config options are supported but don't have to be set for the
+# configuration to be valid.
+
+# The values listed here are the corresponding default values.
+
+## Optional parameters.
+## Uncomment all parent attributes of any parameter you want to specify.
+#params:
+
+#  # H5ad related paramaters.
+#  h5ad:
+
+#    # H5ad reading parameters.
+#    # See https://anndata.readthedocs.io/en/stable/generated/anndata.io.read_h5ad.html
+#    # for supported parameters and their documentation.
+#    read:
+#      backed: "r"
+
+#    # H5ad writing params.
+#    # See https://anndata.readthedocs.io/en/stable/generated/anndata.AnnData.write_h5ad.html
+#    # for supported parameters and their documentation.
+#    write:
+#      compression: "gzip"

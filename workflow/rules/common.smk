@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-09
+# Modified: 2025-04-10
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -35,6 +35,17 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
+#############
+# Constants #
+#############
+
+# Define directory and file names.
+RESULTS_DIR_NAME = "results"
+LOGS_DIR_NAME = "logs"
+PER_CONTRAST_DIR_NAME = "per_contrast"
+CELL_COMPOSITION_H5AD_SUFFIX = ".cell_composition.h5ad"
 
 
 ####################
@@ -65,6 +76,9 @@ from anndata.io import read_elem
 
 # Enable regular expression matching.
 from re import compile as as_regex
+
+# Enable OS-agnostic path manipulation.
+from pathlib import Path
 
 
 ##########
@@ -286,3 +300,18 @@ del _OBSERVATIONS
 # Globally constrain common wildcards for extra robustness.
 wildcard_constraints:
   contrast = '|'.join(config["contrasts"].keys())
+
+
+#########
+# Paths #
+#########
+
+# Globally define paths and (config-dependent) directory and file names.
+RESULTS_DIR = Path(RESULTS_DIR_NAME)
+LOGS_DIR = Path(LOGS_DIR_NAME)
+PER_CONTRAST_RESULTS_DIR = RESULTS_DIR / PER_CONTRAST_DIR_NAME
+PER_CONTRAST_LOGS_DIR = LOGS_DIR / PER_CONTRAST_DIR_NAME
+SC_EXPRESSION_H5AD_NAME = Path(config["input"]["annotated_scrnaseq_data"]).name
+CELL_COMPOSITION_H5AD_NAME = Path(SC_EXPRESSION_H5AD_NAME).with_suffix(
+  CELL_COMPOSITION_H5AD_SUFFIX
+).name

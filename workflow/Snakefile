@@ -9,7 +9,7 @@
 # File:     workflow/Snakefile
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-09
+# Modified: 2025-04-10
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Main Snakefile for the scCODA Snakemake workflow.
 
@@ -71,3 +71,15 @@ configfile: "config/config.yaml"
 
 # Global setup of Snakemake workflow setup (common to all rules).
 include: "rules/common.smk"
+
+# Cell composition summary.
+include: "rules/summarize_cell_composition.smk"
+
+
+###########
+# Targets #
+###########
+
+# By default, generate all targets of the cell composition summary step.
+rule all:
+  input: rules.summarize_cell_composition_all.input

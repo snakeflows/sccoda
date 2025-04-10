@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-04-09)
+[#]: # (Modified: 2025-04-10)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -45,6 +45,7 @@ To configure the scCODA Snakemake workflow, simply modify [the
 * [Input data configuration](#input-data-configuration)
 * [Identifiers selection](#identifiers-selection)
 * [Definition of contrasts](#definition-of-contrasts)
+* [Optional parameters](#optional-parameters)
 ---
 
 
@@ -362,6 +363,66 @@ the more general (list- or regular-expression-based) syntax to support more
 complex cases.
 
 
+## Optional parameters
+
+In addition to the required configuration values described above, the workflow
+supports additional - **optional** - parameters in the `params` section that
+allow overwriting the corresponding defaults.
+
+See below for all supported optional parameters and their the respective
+default values.
+
+
+### H5ad parameters
+
+The `params:h5ad` subsection allows to specify optional parameters that modify
+how the workflow handles [H5ad][h5ad] files.
+
+
+#### H5ad reading parameters
+
+The `params:h5ad:read` subsection allows to specify optional parameters to pass
+to [AnnData][anndata]'s [`anndata.io.read_h5ad`][anndata-read-h5ad] function.
+
+See [the corresponding documentation][anndata-read-h5ad] for all supported
+parameters and their documentation (including default values for parameters not
+listed [below](#default-values).
+
+
+##### Default values
+
+These are the default H5ad reading parameters used by the workflow:
+
+```yaml
+params:
+  h5ad:
+    read:
+      backed: "r"
+```
+
+
+#### H5ad writing parameters
+
+The `params:h5ad:write` subsection allows to specify optional parameters to pass
+to [AnnData][anndata]'s [`anndata.AnnData.write_h5ad`][anndata-write-h5ad] function.
+
+See [the corresponding documentation][anndata-write-h5ad] for all supported
+parameters and their documentation (including default values for parameters not
+listed [below](#default-values-1).
+
+
+##### Default values
+
+These are the default H5ad reading parameters used by the workflow:
+
+```yaml
+params:
+  h5ad:
+    write:
+      compression: "gzip"
+```
+
+
 [#]: # (############)
 [#]: # ( References )
 [#]: # (############)
@@ -374,3 +435,5 @@ complex cases.
 [pertpy]: https://pertpy.readthedocs.io "Pertpy home page"
 [pertpy-sccoda]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html "Pertpy scCODA tutorial"
 [python-howto-regex]: https://docs.python.org/3/howto/regex.html "Python regular expression HOWTO"
+[anndata-read-h5ad]: https://anndata.readthedocs.io/en/stable/generated/anndata.io.read_h5ad.html "AnnData H5ad reading documentation"
+[anndata-write-h5ad]: https://anndata.readthedocs.io/en/stable/generated/anndata.AnnData.write_h5ad.html "AnnData H5ad writing documentation"
