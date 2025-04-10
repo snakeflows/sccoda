@@ -79,7 +79,7 @@ identifiers:
   cell_type: "cluster"
 
 
-# Contrasts to run scCODA for (only one required, two examples given, specify
+# Contrasts to run scCODA for (only one required, four examples given, specify
 # as many as needed).
 contrasts:
 
