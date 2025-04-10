@@ -88,6 +88,27 @@ properties:
     type: object
     properties:
 
+      plot:
+        type: object
+        properties:
+          cell_composition:
+            type: object
+            properties:
+              boxplots:
+                type: object
+                properties:
+                  y_scale: { type: string, default: log10 }
+                  palette: { type: string, default: BuPu }
+                  add_dots: { type: boolean, default: True }
+                default: { y_scale: log10, palette: BuPu,  add_dots: True }
+            default:
+              boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
+            additionalProperties: false
+        default:
+          cell_composition:
+            boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
+        additionalProperties: false
+
       h5ad:
         type: object
         properties:
@@ -105,7 +126,11 @@ properties:
         default: { read: { backed: r }, write: { compression: gzip } }
         additionalProperties: false
 
-    default: { h5ad: { read: { backed: r }, write: { compression: gzip } } }
+    default:
+      plot:
+        cell_composition:
+          boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
+      h5ad: { read: { backed: r }, write: { compression: gzip } }
     additionalProperties: false
 
 required: [ input, identifiers, contrasts ]

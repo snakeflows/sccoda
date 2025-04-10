@@ -143,6 +143,22 @@ contrasts:
 ## Uncomment all parent attributes of any parameter you want to specify.
 #params:
 
+#  # Parameters affecting plots created by the workflow.
+#  plot:
+
+#    # Parameters affecting plots created by the cell composition summary
+#    # step of the workflow.
+#    cell_composition:
+
+#      # Cell composition boxplot params.
+#      # See https://pertpy.readthedocs.io/en/latest/usage/tools/pertpy.tools.Sccoda.html#plot-boxplots
+#      # for all supported parameters and their documentation (including
+#      # default values for parameters not listed below),
+#      boxplots:
+#        y_scale: "log10"
+#        palette: "BuPu"
+#        add_dots: True
+
 #  # H5ad related paramaters.
 #  h5ad:
 
