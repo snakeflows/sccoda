@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-10
+# Modified: 2025-04-11
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -76,6 +76,9 @@ from anndata.io import read_elem
 
 # Enable regular expression matching.
 from re import compile as as_regex
+
+# Enable colormap specification by name.
+from matplotlib import colormaps
 
 # Enable OS-agnostic path manipulation.
 from pathlib import Path
@@ -241,6 +244,29 @@ for key in ["reference", "alternative"]:
      f" `{contrast}`:" + (("\n - `" + "`\n - `".join(intersection) + "`")
                           if multi_intersection else f" `{intersection}`")
     )
+
+
+# The palette to use for the cell composition stacked barplot is provided in
+# the config as a string, representing the name of the corresponding matplotlib
+# colormap.
+# However, pertpy's `pertpy.tools.Sccoda.plot_stacked_barplot` function expects
+# `ListedColormap` object, not just the name.
+# Thus, i) confirm that the specified palette name is valid and ii) if so,
+# substitute the palette name by the corresponding `ListedColormap`.
+_stacked_barplot_params = (
+  config["params"]["plot"]["cell_composition"]["stacked_barplot"]
+)
+if not (_stacked_barplot_params["palette"] in colormaps):
+  raise WorkflowError(
+    "Palette '" + _stacked_barplot_params["palette"] + "' specified to use for"
+    " cell composition stacked barplot is not a valid matplotlib` palette!\n"
+  )
+print(config["params"]["plot"]["cell_composition"]["stacked_barplot"]["palette"])
+_stacked_barplot_params["palette"] = colormaps[
+  _stacked_barplot_params["palette"]
+]
+del _stacked_barplot_params
+print(config["params"]["plot"]["cell_composition"]["stacked_barplot"]["palette"])
 
 
 #########

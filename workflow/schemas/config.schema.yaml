@@ -9,7 +9,7 @@
 # File:     workflow/schemas/config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-10
+# Modified: 2025-04-11
 # License:  GNU All-Permissive License
 # Purpose:  Define valid configs for the scCODA Snakemake workflow.
 
@@ -94,6 +94,12 @@ properties:
           cell_composition:
             type: object
             properties:
+              stacked_barplot:
+                type: object
+                properties:
+                  feature_name: { type: string, default: samples }
+                  palette: {type: string, default: tab20 }
+                default: { feature_name: samples, palette: tab20 }
               boxplots:
                 type: object
                 properties:
@@ -102,10 +108,12 @@ properties:
                   add_dots: { type: boolean, default: True }
                 default: { y_scale: log10, palette: BuPu,  add_dots: True }
             default:
+              stacked_barplot: { feature_name: samples, palette: tab20 }
               boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
             additionalProperties: false
         default:
           cell_composition:
+            stacked_barplot: { feature_name: samples, palette: tab20 }
             boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
         additionalProperties: false
 
@@ -129,6 +137,7 @@ properties:
     default:
       plot:
         cell_composition:
+          stacked_barplot: { feature_name: samples, palette: tab20 }
           boxplots: { y_scale: log10, palette: BuPu, add_dots: True }
       h5ad: { read: { backed: r }, write: { compression: gzip } }
     additionalProperties: false

@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-10
+# Modified: 2025-04-11
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -149,6 +149,21 @@ contrasts:
 #    # Parameters affecting plots created by the cell composition summary
 #    # step of the workflow.
 #    cell_composition:
+
+#      # Cell composition stacked barplot params.
+#      # See https://pertpy.readthedocs.io/en/latest/usage/tools/pertpy.tools.Sccoda.html#plot-stacked-barplot
+#      # for all supported parameters and their documentation (including
+#      # default values for parameters not listed below).
+#      # Note: `pertpy.tools.Sccoda.plot_stacked_barplot`'s `palette` parameter
+#      # requires to specify the palette as a
+#      # `matplotlib.colors.ListedColormap`.
+#      # Instead, this workflow allows to simply specify the name of the
+#      # corresponding Matplotlib palette.
+#      # See 'https://matplotlib.org/stable/users/explain/colors/colormaps.html#qualitative'
+#      # for available choices.
+#      stacked_barplot:
+#        feature_name: "sample"
+#        palette: "tab20"
 
 #      # Cell composition boxplot params.
 #      # See https://pertpy.readthedocs.io/en/latest/usage/tools/pertpy.tools.Sccoda.html#plot-boxplots
