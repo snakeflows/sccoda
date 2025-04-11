@@ -391,7 +391,6 @@ The `params:plot:cell_composition:stacked_barplot` subsection allows to specify
 optional parameters to pass to [pertpy][pertpy]'s
 [`pertpy.tools.Sccoda.plot_stacked_barplot`][pertpy-sccoda-stacked-barplot]
 function.
-
 See [the corresponding documentation][pertpy-sccoda-stacked-barplot] for all
 supported parameters and their documentation (including default values for
 parameters not listed [below](#default-values).
@@ -408,7 +407,8 @@ for available choices.
 
 ###### Default values
 
-These are the default cell composition boxplots parameters used by the workflow:
+These are the default cell composition stacked barplot parameters used by the
+workflow:
 
 ```yaml
 params:
@@ -425,7 +425,6 @@ params:
 The `params:plot:cell_composition:boxplots` subsection allows to specify
 optional parameters to pass to [pertpy][pertpy]'s
 [`pertpy.tools.Sccoda.plot_boxplots`][pertpy-sccoda-boxplots] function.
-
 See [the corresponding documentation][pertpy-sccoda-boxplots] for all supported
 parameters and their documentation (including default values for parameters
 not listed [below](#default-values-1).
@@ -456,7 +455,6 @@ how the workflow handles [H5ad][h5ad] files.
 
 The `params:h5ad:read` subsection allows to specify optional parameters to pass
 to [AnnData][anndata]'s [`anndata.io.read_h5ad`][anndata-read-h5ad] function.
-
 See [the corresponding documentation][anndata-read-h5ad] for all supported
 parameters and their documentation (including default values for parameters not
 listed [below](#default-values-2).
@@ -479,7 +477,6 @@ params:
 The `params:h5ad:write` subsection allows to specify optional parameters to pass
 to [AnnData][anndata]'s [`anndata.AnnData.write_h5ad`][anndata-write-h5ad]
 function.
-
 See [the corresponding documentation][anndata-write-h5ad] for all supported
 parameters and their documentation (including default values for parameters not
 listed [below](#default-values-3).
