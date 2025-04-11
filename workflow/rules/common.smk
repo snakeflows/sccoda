@@ -261,12 +261,10 @@ if not (_stacked_barplot_params["palette"] in colormaps):
     "Palette '" + _stacked_barplot_params["palette"] + "' specified to use for"
     " cell composition stacked barplot is not a valid matplotlib` palette!\n"
   )
-print(config["params"]["plot"]["cell_composition"]["stacked_barplot"]["palette"])
 _stacked_barplot_params["palette"] = colormaps[
   _stacked_barplot_params["palette"]
 ]
 del _stacked_barplot_params
-print(config["params"]["plot"]["cell_composition"]["stacked_barplot"]["palette"])
 
 
 #########
