@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-11
+# Modified: 2025-04-23
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -98,7 +98,7 @@ validate(config, schema = "../schemas/config.schema.yaml")
 # only), as a plain string value, or as a regular expression.
 # All these can be accompanied by an explicit name, or an implicit name can be
 # implied (for single values, the value itself, otherwise a generic name
-# referring to the contrast's property (*i.e.* `refrence`/`alternative`).
+# referring to the contrast's property (*i.e.* `reference`/`alternative`).
 # This is a convenience to avoid user error for the common simple case while
 # still allowing the more complex scenario, again allowing a more compact
 # config, while still supporting explicit definitions.
