@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+
+#########
+# About #
+#########
+
+# File:    workflow/rules/model_inference.smk
+# Author:  Marcel Schilling <mschilling@ub.edu>
+# Created: 2025-04-23
+# License: GNU Affero General Public License version 3 or later
+# Purpose: Fit scCODA model for the scCODA Snakemake workflow.
+
+
+###########
+# License #
+###########
+
+# Model inference Snakefile for scCODA Snakemake workflow.
+# Copyright (C) 2025  Marcel Schilling
+#
+# This file is part of the scCODA Snakemake workflow.
+# The scCODA Snakemake workflow is free software: you can redistribute it
+# and/or modify it under the terms of the GNU Affero General Public License
+# as published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
+#########
+# Paths #
+#########
+
+# List of paths to H5mu files with scCODA results for one specific contrast
+# each.
+SCCODA_RESULTS_H5ADS = [
+  PER_CONTRAST_RESULTS_DIR / contrast / SCCODA_RESULTS_H5AD_NAME
+  for contrast in config["contrasts"]
+]
+
+
+#########
+# Rules #
+#########
+
+# Fit scCODA model using the corresponding Jupyter Notebook as script & log.
+rule model_inference_single_contrast:
+  input:
+    cell_composition_h5ad = (PER_CONTRAST_RESULTS_DIR / "{contrast}" /
+                               CELL_COMPOSITION_H5AD_NAME)
+  output:
+    sccoda_results_h5ad = ensure(PER_CONTRAST_RESULTS_DIR / "{contrast}" /
+                                   SCCODA_RESULTS_H5AD_NAME,
+                                 non_empty=True)
+  log:
+    notebook = ensure(PER_CONTRAST_LOGS_DIR / "{contrast}" /
+                        "model_inference.ipynb",
+                      non_empty=True)
+  conda:
+    "../envs/model_inference.yaml"
+  notebook:
+    "../notebooks/model_inference.py.ipynb"
+
+
+###########
+# Targets #
+###########
+
+# Convenience pseudo-rule to fit scCODA model for all contrasts defined in the
+# config.
+rule model_inference_all_contrasts:
+  input: SCCODA_RESULTS_H5ADS
+
+# Convenience pseudo-rule to fit all scCODA models.
+rule model_inference_all:
+  input: rules.model_inference_all_contrasts.input

@@ -75,11 +75,14 @@ include: "rules/common.smk"
 # Cell composition summary.
 include: "rules/summarize_cell_composition.smk"
 
+# Model inference.
+include: "rules/model_inference.smk"
+
 
 ###########
 # Targets #
 ###########
 
-# By default, generate all targets of the cell composition summary step.
+# By default, generate all targets of the model inference step.
 rule all:
-  input: rules.summarize_cell_composition_all.input
+  input: rules.model_inference_all.input

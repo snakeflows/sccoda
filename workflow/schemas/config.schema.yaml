@@ -88,6 +88,18 @@ properties:
     type: object
     properties:
 
+      sccoda:
+        type: object
+        properties:
+          reference_cell_type: { type: string, default: automatic }
+          est_fdr:
+            type: number
+            exclusiveMinimum: 0
+            maximum: 1
+            default: 0.05
+        default: { reference_cell_type: automatic, est_fdr: 0.05 }
+        additionalProperties: false
+
       plot:
         type: object
         properties:
@@ -135,6 +147,7 @@ properties:
         additionalProperties: false
 
     default:
+      sccoda: { reference_cell_type: automatic, est_fdr: 0.05 }
       plot:
         cell_composition:
           stacked_barplot: { feature_name: samples, palette: tab20 }

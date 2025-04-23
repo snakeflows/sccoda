@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-11
+# Modified: 2025-04-23
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -142,6 +142,19 @@ contrasts:
 ## Optional parameters.
 ## Uncomment all parent attributes of any parameter you want to specify.
 #params:
+
+#  # Parameters affecting how scCODA is run by the workflow.
+#  sccoda:
+
+#    # Reference cell type (assumed not to change across conditions).
+#    # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#model-setup-and-inference
+#    # for an explanation and links to additional information.
+#    reference_cell_type: "automatic"
+
+#    # Desired false discovery rate.
+#    # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#adjusting-the-false-discovery-rate
+#    # for an explanation and recommendations.
+#    est_fdr: 0.05
 
 #  # Parameters affecting plots created by the workflow.
 #  plot:

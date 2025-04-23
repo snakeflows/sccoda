@@ -46,6 +46,7 @@ RESULTS_DIR_NAME = "results"
 LOGS_DIR_NAME = "logs"
 PER_CONTRAST_DIR_NAME = "per_contrast"
 CELL_COMPOSITION_H5AD_SUFFIX = ".cell_composition.h5ad"
+SCCODA_RESULTS_H5AD_SUFFIX = ".sccoda_results.h5ad"
 
 
 ####################
@@ -275,10 +276,13 @@ del _stacked_barplot_params
 # input H5ad (see above) i) contain all identifiers specified in the config as
 # well as ii) all observations specified for any contrast to run scCODA on,
 # iii) has at least one occurrence of all of the corresponding `reference` and
-# `alternative` values for each contrast in the respective observation, and iv)
+# `alternative` values for each contrast in the respective observation, iv)
 # contains identical values of all contrasts' `observation` for all `var`s
-# (*i.e.* cells) of any given sample (identified by the respective identifier).
-def _check_obs(h5ad_obs, identifiers, contrasts, input_h5ad):
+# (*i.e.* cells) of any given sample (identified by the respective identifier),
+# and v) contains the reference cell type in the corresponding observation, if
+# specified.
+def _check_obs(h5ad_obs, identifiers, contrasts, reference_cell_type,
+               input_h5ad):
   for identifier_name, identifier in identifiers.items():
     if not identifier in h5ad_obs.columns:
       raise WorkflowError(f"Identifier `{identifier}` specified as"
@@ -310,7 +314,19 @@ def _check_obs(h5ad_obs, identifiers, contrasts, input_h5ad):
                            f" `{observation}`, the observation specified for"
                            f" contrast `{contrast}`, in input H5ad file"
                            f" `{input_h5ad}`!")
-_check_obs(_OBSERVATIONS, config["identifiers"], config["contrasts"],
+  if reference_cell_type == "automatic": return
+  cell_type_identifier = identifiers["cell_type"]
+  cell_types = frozenset(h5ad_obs[cell_type_identifier])
+  if not reference_cell_type in cell_types:
+    raise WorkflowError(f"Value `{reference_cell_type}` specified as reference"
+                       f" cell type does not exist in `{cell_type_identifier}`"
+                        " observation (specified as `cell_type` identifier) in"
+                       f" input H5ad file `{input_h5ad}`!")
+_check_obs(h5ad_obs=_OBSERVATIONS, identifiers=config["identifiers"],
+           contrasts=config["contrasts"],
+           reference_cell_type=config["params"]["sccoda"][
+             "reference_cell_type"
+           ],
            input_h5ad=config["input"]["annotated_scrnaseq_data"])
 del _check_obs
 del _OBSERVATIONS
@@ -337,4 +353,7 @@ PER_CONTRAST_LOGS_DIR = LOGS_DIR / PER_CONTRAST_DIR_NAME
 SC_EXPRESSION_H5AD_NAME = Path(config["input"]["annotated_scrnaseq_data"]).name
 CELL_COMPOSITION_H5AD_NAME = Path(SC_EXPRESSION_H5AD_NAME).with_suffix(
   CELL_COMPOSITION_H5AD_SUFFIX
+).name
+SCCODA_RESULTS_H5AD_NAME = Path(SC_EXPRESSION_H5AD_NAME).with_suffix(
+  SCCODA_RESULTS_H5AD_SUFFIX
 ).name
