@@ -276,7 +276,7 @@ del _stacked_barplot_params
 # well as ii) all observations specified for any contrast to run scCODA on,
 # iii) has at least one occurrence of all of the corresponding `reference` and
 # `alternative` values for each contrast in the respective observation, and iv)
-# contains identical values of all contrasts' `observation` for all `vars`
+# contains identical values of all contrasts' `observation` for all `var`s
 # (*i.e.* cells) of any given sample (identified by the respective identifier).
 def _check_obs(h5ad_obs, identifiers, contrasts, input_h5ad):
   for identifier_name, identifier in identifiers.items():
