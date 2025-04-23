@@ -291,7 +291,7 @@ def _check_obs(h5ad_obs, identifiers, contrasts, input_h5ad):
       raise WorkflowError(f"Observation `{observation}` specified for contrast"
                          f" `{contrast}` does not exist in input H5ad file"
                          f" `{input_h5ad}`!""")
-    observation_values = set(h5ad_obs[observation])
+    observation_values = frozenset(h5ad_obs[observation])
     for key in ["reference", "alternative"]:
       for value in contrast_data[key]["values"]:
         if not value in observation_values:
