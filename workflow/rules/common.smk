@@ -279,38 +279,37 @@ del _stacked_barplot_params
 # contains identical values of all contrasts' `observation` for all `vars`
 # (*i.e.* cells) of any given sample (identified by the respective identifier).
 def _check_obs(h5ad_obs, identifiers, contrasts, input_h5ad):
-    for identifier_name, identifier in identifiers.items():
-      if not identifier in h5ad_obs.columns:
-        raise WorkflowError(f"Identifier `{identifier}` specified as"
-                           f" `{identifier_name}` does not exist in input"
-                           f" H5ad file `{input_h5ad}`!""")
-    sample_identifier = identifiers["sample"]
-    for contrast, contrast_data in contrasts.items():
-      observation = contrast_data["observation"]
-      if not observation in h5ad_obs.columns:
-        raise WorkflowError(f"Observation `{observation}` specified for"
-                           f" contrast `{contrast}` does not exist in input"
-                           f" H5ad file `{input_h5ad}`!""")
-      observation_values = set(h5ad_obs[observation])
-      for key in ["reference", "alternative"]:
-        for value in contrast_data[key]["values"]:
-          if not value in observation_values:
-            raise WorkflowError(f"Value `{value}` specified as {key} for"
-                               f" contrast `{contrast}` does not exists in"
-                                " the corresponding observation"
-                               f" `{observation}` in input H5ad file"
-                               f" `{input_h5ad}`!")
-      sample2obs = h5ad_obs[list(set([sample_identifier, observation]))]
-      sample2obs = sample2obs.drop_duplicates()[sample_identifier]
-      sample2obs_counts = sample2obs.value_counts()
-      for sample, observation_count in sample2obs_counts.to_dict().items():
-        if observation_count > 1:
-          raise WorkflowError(f"Sample `{sample}` (specified via the"
-                             f" identifier `{sample_identifier}`) matches"
-                              " `var`s (*i.e.* cells) with different values"
-                             f" for `{observation}`, the observation specified"
-                             f" for contrast `{contrast}`, in input H5ad file"
-                             f" `{input_h5ad}`!")
+  for identifier_name, identifier in identifiers.items():
+    if not identifier in h5ad_obs.columns:
+      raise WorkflowError(f"Identifier `{identifier}` specified as"
+                         f" `{identifier_name}` does not exist in input H5ad"
+                         f" file `{input_h5ad}`!""")
+  sample_identifier = identifiers["sample"]
+  for contrast, contrast_data in contrasts.items():
+    observation = contrast_data["observation"]
+    if not observation in h5ad_obs.columns:
+      raise WorkflowError(f"Observation `{observation}` specified for contrast"
+                         f" `{contrast}` does not exist in input H5ad file"
+                         f" `{input_h5ad}`!""")
+    observation_values = set(h5ad_obs[observation])
+    for key in ["reference", "alternative"]:
+      for value in contrast_data[key]["values"]:
+        if not value in observation_values:
+          raise WorkflowError(f"Value `{value}` specified as {key} for"
+                             f" contrast `{contrast}` does not exists in the"
+                             f" corresponding observation `{observation}` in"
+                             f" input H5ad file `{input_h5ad}`!")
+    sample2obs = h5ad_obs[list(set([sample_identifier, observation]))]
+    sample2obs = sample2obs.drop_duplicates()[sample_identifier]
+    sample2obs_counts = sample2obs.value_counts()
+    for sample, observation_count in sample2obs_counts.to_dict().items():
+      if observation_count > 1:
+        raise WorkflowError(f"Sample `{sample}` (specified via the identifier"
+                           f" `{sample_identifier}`) matches `var`s (*i.e.*"
+                            " cells) with different values for"
+                           f" `{observation}`, the observation specified for"
+                           f" contrast `{contrast}`, in input H5ad file"
+                           f" `{input_h5ad}`!")
 _check_obs(_OBSERVATIONS, config["identifiers"], config["contrasts"],
            input_h5ad=config["input"]["annotated_scrnaseq_data"])
 del _check_obs
