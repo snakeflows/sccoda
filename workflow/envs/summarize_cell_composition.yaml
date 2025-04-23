@@ -6,12 +6,13 @@
 # About #
 #########
 
-# File:    workflow/envs/summarize_cell_composition.yaml
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-04-10
-# License: GNU All-Permissive License
-# Purpose: Define conda environment for cell composition summary step of the
-#          scCODA Snakemake workflow.
+# File:     workflow/envs/summarize_cell_composition.yaml
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-04-10
+# Modified: 2025-04-23
+# License:  GNU All-Permissive License
+# Purpose:  Define conda environment for cell composition summary step of the
+#           scCODA Snakemake workflow.
 
 
 ###########
@@ -43,7 +44,7 @@ channels:
 dependencies:
 
   # Required to run Jupyter Notebook.
-  # Note: pertpy (see below) does not (yet) support Python 1.13 and newer (see
+  # Note: pertpy (see below) does not (yet) support Python 3.13 and newer (see
   #       https://github.com/scverse/pertpy/pull/720).
   - python<3.13
   - ipykernel
