@@ -9,7 +9,7 @@
 # File:     workflow/schemas/config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-23
+# Modified: 2025-04-24
 # License:  GNU All-Permissive License
 # Purpose:  Define valid configs for the scCODA Snakemake workflow.
 
@@ -84,76 +84,7 @@ properties:
   # See `workflow/rules/common.smk` for details.
   contrasts: { $ref: contrasts.config.schema.yaml }
 
-  params:
-    type: object
-    properties:
-
-      sccoda:
-        type: object
-        properties:
-          reference_cell_type: { type: string, default: automatic }
-          est_fdr:
-            type: number
-            exclusiveMinimum: 0
-            maximum: 1
-            default: 0.05
-        default: { reference_cell_type: automatic, est_fdr: 0.05 }
-        additionalProperties: false
-
-      plot:
-        type: object
-        properties:
-          cell_composition:
-            type: object
-            properties:
-              stacked_barplot:
-                type: object
-                properties:
-                  feature_name: { type: string, default: samples }
-                  palette: {type: string, default: tab20 }
-                default: { feature_name: samples, palette: tab20 }
-              boxplots:
-                type: object
-                properties:
-                  y_scale: { type: string, default: log10 }
-                  palette: { type: string, default: BuPu }
-                  add_dots: { type: boolean, default: True }
-                default: { y_scale: log10, palette: BuPu,  add_dots: True }
-            default:
-              stacked_barplot: { feature_name: samples, palette: tab20 }
-              boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
-            additionalProperties: false
-        default:
-          cell_composition:
-            stacked_barplot: { feature_name: samples, palette: tab20 }
-            boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
-        additionalProperties: false
-
-      h5ad:
-        type: object
-        properties:
-          read:
-            type: object
-            properties:
-              backed:
-                OneOf: [ { type: string, enum: [ r, r+ ] }, { type: bool } ]
-                default: r
-            default: { backed: r }
-          write:
-            type: object
-            properties: { compression: { type: string, default: gzip } }
-            default: { compression: gzip }
-        default: { read: { backed: r }, write: { compression: gzip } }
-        additionalProperties: false
-
-    default:
-      sccoda: { reference_cell_type: automatic, est_fdr: 0.05 }
-      plot:
-        cell_composition:
-          stacked_barplot: { feature_name: samples, palette: tab20 }
-          boxplots: { y_scale: log10, palette: BuPu, add_dots: True }
-      h5ad: { read: { backed: r }, write: { compression: gzip } }
-    additionalProperties: false
+  params: { $ref: params.schema.yaml }
 
 required: [ input, identifiers, contrasts ]
 

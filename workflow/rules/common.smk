@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-23
+# Modified: 2025-04-24
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -246,6 +246,10 @@ for key in ["reference", "alternative"]:
                           if multi_intersection else f" `{intersection}`")
     )
 
+
+# Validate the optional parameter section of the configuration (and set the
+# corresponding defaul values).
+validate(config["params"], schema = "../schemas/params.schema.yaml")
 
 # The palette to use for the cell composition stacked barplot is provided in
 # the config as a string, representing the name of the corresponding matplotlib
