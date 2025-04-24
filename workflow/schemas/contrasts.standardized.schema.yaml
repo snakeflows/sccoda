@@ -8,7 +8,7 @@
 # File:     workflow/schemas/contrasts.standardized.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-23
+# Modified: 2025-04-24
 # License:  GNU All-Permissive License
 # Purpose:  Define valid contrasts configs after standardizing for the scCODA
 #           Snakemake workflow.
@@ -63,7 +63,7 @@ description: >-
 # This is a convenience to avoid user error for the common simple case while
 # still allowing the more complex scenario, again allowing a more compact
 # config, while still supporting explicit definitions.
-# Here, expand (*i.e.* further constrain) the schema defined in
+# Here, we expand (*i.e.* further constrain) the schema defined in
 # `workflow/schemas/contrasts.expanded.schema.yaml` for further validation after
 # the final standardization (by expanding regular expressions to value string
 # lists).
