@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-04-23)
+[#]: # (Modified: 2025-04-24)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -187,7 +187,7 @@ exactly one of the following options must be chosen:
 
 1. `value`: single value
 2. `values`: list of values
-3. `regex`: [regular expression](python-howto-regex)
+3. `regex`: [regular expression][python-howto-regex]
 
 Additionally, the resulting set of values (*i.e.* 'condition') can (optionally)
 be named using a `name` field.
