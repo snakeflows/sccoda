@@ -249,7 +249,7 @@ for key in ["reference", "alternative"]:
 
 # Validate the optional parameter section of the configuration (and set the
 # corresponding defaul values).
-validate(config["params"], schema="../schemas/params.config.schema.yaml")
+validate(config["params"], schema="../schemas/params.schema.yaml")
 
 # The palette to use for the cell composition stacked barplot is provided in
 # the config as a string, representing the name of the corresponding matplotlib
