@@ -6,13 +6,14 @@
 # About #
 #########
 
-# File:    workflow/envs/global.yaml
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-03-24
-# License: GNU All-Permissive License
-# Purpose: Define conda environment to be in injected into the Python
-#          environment running Snakemake itself for the scCODA Snakemake
-#          workflow.
+# File:     workflow/envs/global.yaml
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-03-24
+# Modified: 2025-04-24
+# License:  GNU All-Permissive License
+# Purpose:  Define conda environment to be in injected into the Python
+#           environment running Snakemake itself for the scCODA Snakemake
+#           workflow.
 
 
 ###########
@@ -47,3 +48,6 @@ dependencies:
 
   # Required to read the input H5ad file element-wise to increase performance.
   - anndata
+
+  # Required to query colormap specification by name.
+  - matplotlib
