@@ -92,7 +92,7 @@ from pathlib import Path
 # Validate (general) Snakemake config.
 # Note: This also sets default values defined in
 # `workflow/schemas/config.schema.yaml`.
-validate(config, schema = "../schemas/config.schema.yaml")
+validate(config, schema="../schemas/config.schema.yaml")
 
 # In the config we allow to define each contrast's reference and alternative
 # value(s) as a list of strings, alternatively (in the case of a single value
@@ -119,7 +119,7 @@ def _standardize_contrasts(contrasts_dict, schema_file, standardize_value_fun,
                            **kwargs):
   for second_try in range(2):
     try:
-      validate(contrasts_dict, schema = schema_file)
+      validate(contrasts_dict, schema=schema_file)
     # Note: `snakemake.utils.validate` catches the underlying
     # `jsonschema.exceptions.ValidationError` and raises a `WorkflowError`
     # instead.
@@ -249,7 +249,7 @@ for key in ["reference", "alternative"]:
 
 # Validate the optional parameter section of the configuration (and set the
 # corresponding defaul values).
-validate(config["params"], schema = "../schemas/params.schema.yaml")
+validate(config["params"], schema="../schemas/params.config.schema.yaml")
 
 # The palette to use for the cell composition stacked barplot is provided in
 # the config as a string, representing the name of the corresponding matplotlib
