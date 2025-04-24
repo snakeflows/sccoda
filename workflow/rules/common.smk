@@ -248,6 +248,10 @@ for key in ["reference", "alternative"]:
 
 # Validate the optional parameter section of the configuration (and set the
 # corresponding default values).
+# Note: As `params` is entirely optional, an empty dictionary is assigned
+# first, if necessary, to avoid a key error.
+if not "params" in config:
+  config["params"] = dict()
 validate(config["params"], schema="../schemas/params.schema.yaml")
 
 # The palette to use for the cell composition stacked barplot is provided in
