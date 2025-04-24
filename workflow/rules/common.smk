@@ -112,7 +112,7 @@ validate(config, schema="../schemas/config.schema.yaml")
 # if) they don't match the target format (defined in a given schema file)
 # already.
 # The actual standardization is performed with the given function and
-# additional keyword arguments are can be down, if needed.
+# additional keyword arguments are passed down, if needed.
 # Finally, a second validation attempt of the target schema must succeed to
 # avoid an error.
 def _standardize_contrasts(contrasts_dict, schema_file, standardize_value_fun,
@@ -246,9 +246,8 @@ for key in ["reference", "alternative"]:
                           if multi_intersection else f" `{intersection}`")
     )
 
-
 # Validate the optional parameter section of the configuration (and set the
-# corresponding defaul values).
+# corresponding default values).
 validate(config["params"], schema="../schemas/params.schema.yaml")
 
 # The palette to use for the cell composition stacked barplot is provided in
