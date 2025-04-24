@@ -9,7 +9,7 @@
 # File:     workflow/schemas/contrasts.config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-23
+# Modified: 2025-04-24
 # License:  GNU All-Permissive License
 # Purpose:  Define valid contrasts configs for the scCODA Snakemake workflow.
 
@@ -41,10 +41,11 @@ $schema: https://json-schema.org/draft/2020-12/schema
 
 title: scCODA Snakemake workflow contrasts config
 description: >-
-  Standardized contrasts definition for scCODA Snakemake workflow.
+  General contrasts definition for scCODA Snakemake workflow.
   Allows the `reference` and `alternative` properties of each contrast to be
-  either a list of strings (observation values) or just a string (single
-  observation value).
+  either a list of strings (observation values), a plain string value (single
+  observation value), or a regular expression.
+  Also, providing a `name` for those (groups of) values is optional.
   Used to validate the `contrasts` property defined in the `config/config.yaml`
   configuration file provided by the user of the scCODA Snakemake workflow.
 

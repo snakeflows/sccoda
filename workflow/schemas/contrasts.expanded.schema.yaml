@@ -42,12 +42,14 @@ $schema: https://json-schema.org/draft/2020-12/schema
 
 title: scCODA Snakemake workflow expanded contrasts definition
 description: >-
-  Standardized contrasts definition for scCODA Snakemake workflow.
-  Enforces even single observation values for the `reference` and `alternative`
-  properties of each contrast to be wrapped into a list. 
-  Used to validate the contrasts definition provided by the user of the scCODA
-  Snakemake workflow in the `config/config.yaml` configuration after
-  standardization.
+  Expanded contrasts definition for scCODA Snakemake workflow.
+  Allows the `reference` and `alternative` properties of each contrast to be
+  either a list of strings ([single] observation value[s]), or a regular
+  expression.
+  Also, a `name` for those (groups of) values is required.
+  Used to validate the `contrasts` property defined in the `config/config.yaml`
+  configuration file after expanding single value strings to single value
+  string lists and explicitly assigning implicit names.
 
 
 #######################
