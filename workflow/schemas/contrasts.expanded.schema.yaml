@@ -40,7 +40,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 # Schema annotations #
 ######################
 
-title: scCODA Snakemake workflow standardized contrasts definition
+title: scCODA Snakemake workflow expanded contrasts definition
 description: >-
   Standardized contrasts definition for scCODA Snakemake workflow.
   Enforces even single observation values for the `reference` and `alternative`
