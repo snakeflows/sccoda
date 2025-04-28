@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-04-24)
+[#]: # (Modified: 2025-04-28)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -443,7 +443,7 @@ optional parameters to pass to [pertpy][pertpy]'s
 function.
 See [the corresponding documentation][pertpy-sccoda-stacked-barplot] for all
 supported parameters and their documentation (including default values for
-parameters not listed [below](#default-values).
+parameters not listed [below](#default-values)).
 
 Note:
 [`pertpy.tools.Sccoda.plot_stacked_barplot`][pertpy-sccoda-stacked-barplot]'s
@@ -477,7 +477,7 @@ optional parameters to pass to [pertpy][pertpy]'s
 [`pertpy.tools.Sccoda.plot_boxplots`][pertpy-sccoda-boxplots] function.
 See [the corresponding documentation][pertpy-sccoda-boxplots] for all supported
 parameters and their documentation (including default values for parameters
-not listed [below](#default-values-1).
+not listed [below](#default-values-1)).
 
 
 ###### Default values
@@ -507,7 +507,7 @@ The `params:h5ad:read` subsection allows to specify optional parameters to pass
 to [AnnData][anndata]'s [`anndata.io.read_h5ad`][anndata-read-h5ad] function.
 See [the corresponding documentation][anndata-read-h5ad] for all supported
 parameters and their documentation (including default values for parameters not
-listed [below](#default-values-2).
+listed [below](#default-values-2)).
 
 
 ##### Default values
@@ -524,17 +524,17 @@ params:
 
 #### H5ad writing parameters
 
-The `params:h5ad:write` subsection allows to specify optional parameters to pass
-to [AnnData][anndata]'s [`anndata.AnnData.write_h5ad`][anndata-write-h5ad]
+The `params:h5ad:write` subsection allows to specify optional parameters to
+pass to [AnnData][anndata]'s [`anndata.AnnData.write_h5ad`][anndata-write-h5ad]
 function.
 See [the corresponding documentation][anndata-write-h5ad] for all supported
 parameters and their documentation (including default values for parameters not
-listed [below](#default-values-3).
+listed [below](#default-values-3)).
 
 
 ##### Default values
 
-These are the default H5ad reading parameters used by the workflow:
+These are the default H5ad writing parameters used by the workflow:
 
 ```yaml
 params:
