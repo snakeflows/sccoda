@@ -6,11 +6,12 @@
 # About #
 #########
 
-# File:    workflow/rules/model_inference.smk
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-04-23
-# License: GNU Affero General Public License version 3 or later
-# Purpose: Fit scCODA model for the scCODA Snakemake workflow.
+# File:     workflow/rules/model_inference.smk
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-04-23
+# Modified: 2025-04-28
+# License:  GNU Affero General Public License version 3 or later
+# Purpose:  Fit scCODA model(s) for the scCODA Snakemake workflow.
 
 
 ###########
@@ -39,7 +40,7 @@
 # Paths #
 #########
 
-# List of paths to H5mu files with scCODA results for one specific contrast
+# List of paths to H5ad files with scCODA results for one specific contrast
 # each.
 SCCODA_RESULTS_H5ADS = [
   PER_CONTRAST_RESULTS_DIR / contrast / SCCODA_RESULTS_H5AD_NAME
