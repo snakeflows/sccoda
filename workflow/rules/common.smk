@@ -344,9 +344,9 @@ def _check_obs(h5ad_obs, identifiers, contrasts, reference_cell_types,
                input_h5ad):
   for identifier_name, identifier in identifiers.items():
     if not identifier in h5ad_obs.columns:
-      raise WorkflowError(f"Identifier `{identifier}` specified as"
-                         f" `{identifier_name}` does not exist in input H5ad"
-                         f" file `{input_h5ad}`!""")
+      raise WorkflowError(f"Identifier `{identifier}` (specified as"
+                         f" `{identifier_name}` identifier) does not exist in"
+                         f" input H5ad file `{input_h5ad}`!""")
   sample_identifier = identifiers["sample"]
   for contrast, contrast_data in contrasts.items():
     observation = contrast_data["observation"]
