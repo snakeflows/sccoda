@@ -83,6 +83,9 @@ from re import compile as as_regex
 # Enable colormap specification by name.
 from matplotlib import colormaps
 
+# Enable regular expression escaping for wildcard constraints construction.
+from re import escape
+
 # Enable OS-agnostic path manipulation.
 from pathlib import Path
 
@@ -396,10 +399,13 @@ del _OBSERVATIONS
 
 # Globally constrain common wildcards for extra robustness.
 wildcard_constraints:
-  contrast = '|'.join(config["contrasts"].keys()),
-  reference_cell_type = '|'.join(config["params"]["sccoda"][
-                                   "reference_cell_types"
-                                 ])
+  contrast = '|'.join([ escape(contrast)
+                        for contrast in config["contrasts"].keys() ]),
+  reference_cell_type = '|'.join([
+    escape(reference_cell_type)
+    for reference_cell_type
+    in config["params"]["sccoda"]["reference_cell_types"]
+  ])
 
 
 #########
