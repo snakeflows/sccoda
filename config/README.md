@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-04-28)
+[#]: # (Modified: 2025-04-29)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -402,8 +402,9 @@ params:
 
 #### Desired FDR parameter
 
-Since scCODA is a Bayesian method, it does not provide p-values to assess
-significance of cell type composition changes across conditions.
+Since scCODA is a [Bayesian][wiki-bayesian] method, it does not provide
+p-values to assess significance of cell type composition changes across
+conditions.
 Instead, the [false discovery rate (FDR)][wiki-fdr] is estimated and used to
 identify 'credible' (rather than 'significant') effects.
 The `params:sccoda:est_fdr` parameter allows to optionally adjust the FDR
@@ -558,6 +559,7 @@ params:
 [python-howto-regex]: https://docs.python.org/3/howto/regex.html "Python regular expression HOWTO"
 [pertpy-sccoda-setup-and-inference]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#model-setup-and-inference "Pertpy scCODA model setup and inference tutorial"
 [wiki-fdr]: https://en.wikipedia.org/wiki/false_discovery_rate "Wikipedia article on FDR"
+[wiki-bayesian]: https://en.wikipedia.org/wiki/Bayesian_statistics "Wikipedia article on Bayesian statistics"
 [pertpy-sccoda-adjusting-the-fdr]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#adjusting-the-false-discovery-rate "Pertpy scCODA FDR adjusting tutorial"
 [pertpy-sccoda-stacked-barplot]: https://pertpy.readthedocs.io/en/latest/usage/tools/pertpy.tools.Sccoda.html#plot-stacked-barplot "Pertpy cell composition stacked barplot function documentation"
 [matplotlib-listedcolormap]: https://matplotlib.org/stable/api/_as_gen/matplotlib.colors.ListedColormap.html "Matplotlib documentation for colormaps generated from color list"
