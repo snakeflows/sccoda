@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-24
+# Modified: 2025-04-29
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -45,8 +45,10 @@
 RESULTS_DIR_NAME = "results"
 LOGS_DIR_NAME = "logs"
 PER_CONTRAST_DIR_NAME = "per_contrast"
+PER_REFERENCE_CELL_TYPE_DIR_NAME = "per_reference_cell_type"
 CELL_COMPOSITION_H5AD_SUFFIX = ".cell_composition.h5ad"
 SCCODA_RESULTS_H5AD_SUFFIX = ".sccoda_results.h5ad"
+SCCODA_CONSENSUS_VOTES_TSV_SUFFIX = ".consensus_votes.tsv"
 
 
 ####################
@@ -108,26 +110,46 @@ validate(config, schema="../schemas/config.schema.yaml")
 # For an extra level of certainty, a more strict schema is used to verify the
 # generalized contrasts config.
 
-# (Higher order) helper function to standardize the contrasts data if (and only
+# (Higher order) helper function to standardize the config data if (and only
 # if) they don't match the target format (defined in a given schema file)
 # already.
 # The actual standardization is performed with the given function and
 # additional keyword arguments are passed down, if needed.
 # Finally, a second validation attempt of the target schema must succeed to
 # avoid an error.
-def _standardize_contrasts(contrasts_dict, schema_file, standardize_value_fun,
-                           **kwargs):
+def _standardize_config(config_dict, schema_file, standardization_fun,
+                        **kwargs):
   for second_try in range(2):
     try:
-      validate(contrasts_dict, schema=schema_file)
+      validate(config_dict, schema=schema_file)
     # Note: `snakemake.utils.validate` catches the underlying
     # `jsonschema.exceptions.ValidationError` and raises a `WorkflowError`
     # instead.
     except WorkflowError as validation_error:
       if second_try: raise validation_error
-      for contrast, values in contrasts_dict.items():
-        for key in ["reference", "alternative"]:
-          standardize_value_fun(values, key, contrast, **kwargs)
+      standardization_fun(config_dict, **kwargs)
+
+# (Higher order) helper function to standardize the contrasts' values with the
+# given standardization function.
+def _standardize_contrast_values(contrasts_dict, standardize_value_fun,
+                                  **kwargs):
+  for contrast, values in contrasts_dict.items():
+    for key in ["reference", "alternative"]:
+      standardize_value_fun(values, key, contrast, **kwargs)
+
+# (Higher order) helper function to standardize the contrasts data if (and only
+# if) they don't match the target format (defined in a given schema file)
+# already.
+# The actual standardization is performed with the given function and
+# additional keyword arguments are can be down, if needed.
+# Finally, a second validation attempt of the target schema must succeed to
+# avoid an error.
+def _standardize_contrasts(contrasts_dict, schema_file, standardize_value_fun,
+                           **kwargs):
+  _standardize_config(contrasts_dict, schema_file,
+                      _standardize_contrast_values,
+                      standardize_value_fun=standardize_value_fun,
+                      **kwargs)
 
 # Helper function to expand single contrast value strings into single value
 # string lists re-using the values as names.
@@ -211,6 +233,7 @@ _standardize_contrasts(contrasts_dict=config["contrasts"],
                        h5ad_obs=_OBSERVATIONS,
                        input_h5ad=config["input"]["annotated_scrnaseq_data"])
 del _expand_contrast_value_regex
+del _standardize_contrast_values
 del _standardize_contrasts
 
 # The above validation ensures (amongst other things) that each contrast's
@@ -252,7 +275,33 @@ for key in ["reference", "alternative"]:
 # first, if necessary, to avoid a key error.
 if not "params" in config:
   config["params"] = dict()
-validate(config["params"], schema="../schemas/params.schema.yaml")
+validate(config["params"], schema="../schemas/params.config.schema.yaml")
+
+# In the config we allow to define a single reference cell type as a string but
+# also to specify several in a list to trigger a consensus vote approach.
+# This is a convenience to avoid user error for the common simple case while
+# still allowing the more complex scenario.
+# Here, the simple case is generalized to the more complex one to simplify the
+# downstream code by ensuring the refernce cell types are defined as list of
+# strings always.
+# For an extra level of certainty, a more strict schema is used to verify the
+# generalized contrasts config.
+
+# Helper function to expand single reference cell type value string into single
+# value string list.
+def _expand_single_reference_cell_type(params_data):
+  sccoda_params = params_data["sccoda"]
+  reference_cell_types = sccoda_params["reference_cell_types"]
+  if isinstance(reference_cell_types, str):
+    sccoda_params["reference_cell_types"] = [ reference_cell_types ]
+
+# Apply (and verify) params data standardization as per the above helper
+# function.
+_standardize_config(config_dict=config["params"],
+                    schema_file="../schemas/params.standardized.schema.yaml",
+                    standardization_fun=_expand_single_reference_cell_type)
+del _expand_single_reference_cell_type
+del _standardize_config
 
 # The palette to use for the cell composition stacked barplot is provided in
 # the config as a string, representing the name of the corresponding matplotlib
@@ -288,7 +337,7 @@ del _stacked_barplot_params
 # (*i.e.* cells) of any given sample (identified by the respective identifier),
 # and v) contains the reference cell type in the corresponding observation, if
 # specified.
-def _check_obs(h5ad_obs, identifiers, contrasts, reference_cell_type,
+def _check_obs(h5ad_obs, identifiers, contrasts, reference_cell_types,
                input_h5ad):
   for identifier_name, identifier in identifiers.items():
     if not identifier in h5ad_obs.columns:
@@ -321,18 +370,20 @@ def _check_obs(h5ad_obs, identifiers, contrasts, reference_cell_type,
                            f" `{observation}`, the observation specified for"
                            f" contrast `{contrast}`, in input H5ad file"
                            f" `{input_h5ad}`!")
-  if reference_cell_type == "automatic": return
   cell_type_identifier = identifiers["cell_type"]
   cell_types = frozenset(h5ad_obs[cell_type_identifier])
-  if not reference_cell_type in cell_types:
-    raise WorkflowError(f"Value `{reference_cell_type}` specified as reference"
-                       f" cell type does not exist in `{cell_type_identifier}`"
-                        " observation (specified as `cell_type` identifier) in"
-                       f" input H5ad file `{input_h5ad}`!")
+  for reference_cell_type in reference_cell_types:
+    if reference_cell_type == "automatic": break
+    if not reference_cell_type in cell_types:
+      raise WorkflowError(f"Value `{reference_cell_type}` specified as"
+                          " reference cell type does not exist in"
+                         f" `{cell_type_identifier}` observation (specified as"
+                          " `cell_type` identifier) ininput H5ad file"
+                         f" `{input_h5ad}`!")
 _check_obs(h5ad_obs=_OBSERVATIONS, identifiers=config["identifiers"],
            contrasts=config["contrasts"],
-           reference_cell_type=config["params"]["sccoda"][
-             "reference_cell_type"
+           reference_cell_types=config["params"]["sccoda"][
+             "reference_cell_types"
            ],
            input_h5ad=config["input"]["annotated_scrnaseq_data"])
 del _check_obs
@@ -345,7 +396,10 @@ del _OBSERVATIONS
 
 # Globally constrain common wildcards for extra robustness.
 wildcard_constraints:
-  contrast = '|'.join(config["contrasts"].keys())
+  contrast = '|'.join(config["contrasts"].keys()),
+  reference_cell_type = '|'.join(config["params"]["sccoda"][
+                                   "reference_cell_types"
+                                 ])
 
 
 #########
@@ -363,4 +417,7 @@ CELL_COMPOSITION_H5AD_NAME = Path(SC_EXPRESSION_H5AD_NAME).with_suffix(
 ).name
 SCCODA_RESULTS_H5AD_NAME = Path(SC_EXPRESSION_H5AD_NAME).with_suffix(
   SCCODA_RESULTS_H5AD_SUFFIX
+).name
+SCCODA_CONSENSUS_VOTES_TSV_NAME = Path(SCCODA_RESULTS_H5AD_NAME).with_suffix(
+  SCCODA_CONSENSUS_VOTES_TSV_SUFFIX
 ).name

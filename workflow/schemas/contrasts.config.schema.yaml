@@ -9,7 +9,7 @@
 # File:     workflow/schemas/contrasts.config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-24
+# Modified: 2025-04-29
 # License:  GNU All-Permissive License
 # Purpose:  Define valid contrasts configs for the scCODA Snakemake workflow.
 
@@ -70,17 +70,12 @@ description: >-
 # validation after standardizing the data.
 # See `workflow/rules/common.smk` for details.
 $defs:
-  list_of_strings:
-    type: array
-    items: { type: string }
-    minItems: 1
-    uniqueItems: true
   value_string_or_list_or_regex:
     type: object
     properties:
       name: { type: string }
       value: { type: string }
-      values: { $ref: "#/$defs/list_of_strings" }
+      values: { $ref: "common.schema.yaml#/$defs/list_of_strings" }
       regex: { type: string }
     oneOf:
       - required: [ value ]
@@ -90,7 +85,7 @@ $defs:
   string_or_list_or_value:
     oneOf:
       - type: string
-      - $ref: "#/$defs/list_of_strings"
+      - $ref: "common.schema.yaml#/$defs/list_of_strings"
       - $ref: "#/$defs/value_string_or_list_or_regex"
 
 type: object

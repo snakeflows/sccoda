@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    workflow/envs/consensus_vote.yaml
+# Author:  Marcel Schilling <mschilling@ub.edu>
+# Created: 2025-04-29
+# License: GNU All-Permissive License
+# Purpose: Define conda environment consensus vote step of the scCODA Snakemake
+#          workflow.
+
+
+###########
+# License #
+###########
+
+# Consensus vote conda environment for scCODA Snakemake workflow.
+# Copyright (C) 2025  Marcel Schilling
+#
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+############
+# Channels #
+############
+
+channels:
+  - conda-forge
+  - nodefaults
+
+
+############
+# Packages #
+############
+
+dependencies:
+
+  # Required to run Jupyter Notebook.
+  # Note: pertpy (see below) does not (yet) support Python 3.13 and newer (see
+  #       https://github.com/scverse/pertpy/pull/720).
+  - python<3.13
+  - ipykernel
+  - notebook
+
+  # Required to pretty-print config (nested dictionaries).
+  - yaml
+
+  # Required to read input scCODA results from H5ad file.
+  - anndata
+
+  # Requried to query credible effects from the scCODA models.
+  # Notes:
+  #  * scCODA is not maintained anymore.
+  #  * pertpy is the official successor.
+  #  * pertpy is not (yet) on conda (see
+  #     https://github.com/conda-forge/staged-recipes/pull/29655).
+  #  * conda can install packages (in this case pertpy) directly from Pypi via
+  #    `pip`:
+  - pip
+  - pip:
+    - pertpy[coda]
+
+  # Required to merge (tabular) credible effects data (faster than `pandas`).
+  # Use LTS version to ensure support of older CPUs.
+  - polars-lts-cpu

@@ -9,7 +9,7 @@
 # File:     workflow/Snakefile
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-28
+# Modified: 2025-04-29
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Main Snakefile for the scCODA Snakemake workflow.
 
@@ -78,6 +78,9 @@ include: "rules/summarize_cell_composition.smk"
 # Model inference.
 include: "rules/model_inference.smk"
 
+# Consensus vote.
+include: "rules/consensus_vote.smk"
+
 
 ###########
 # Targets #
@@ -85,4 +88,4 @@ include: "rules/model_inference.smk"
 
 # By default, generate all targets of the model inference step.
 rule all:
-  input: rules.model_inference_all.input
+  input: rules.consensus_vote_all.input

@@ -9,7 +9,7 @@
 # File:     workflow/schemas/config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-24
+# Modified: 2025-04-29
 # License:  GNU All-Permissive License
 # Purpose:  Define valid configs for the scCODA Snakemake workflow.
 
@@ -84,7 +84,16 @@ properties:
   # See `workflow/rules/common.smk` for details.
   contrasts: { $ref: contrasts.config.schema.yaml }
 
-  params: { $ref: params.schema.yaml }
+  # In the config we allow to define a single reference cell type as a string
+  # but also to specify several in a list to trigger a consensus vote approach.
+  # This is a convenience to avoid user error for the common simple case while
+  # still allowing the more complex scenario, again allowing a more compact
+  # config, while still supporting explicit definitions.
+  # Here, we split that part of the schema into a sub-schema to allow further
+  # constraining it in `workflow/schemas/params.standardized.schema.yaml` for
+  # further validation after standardizing the data.
+  # See `workflow/rules/common.smk` for details.
+  params: { $ref: params.config.schema.yaml }
 
 required: [ input, identifiers, contrasts ]
 

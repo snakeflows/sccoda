@@ -146,10 +146,15 @@ contrasts:
 #  # Parameters affecting how scCODA is run by the workflow.
 #  sccoda:
 
-#    # Reference cell type (assumed not to change across conditions).
+#    # Reference cell type(s) (assumed not to change across conditions).
 #    # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#model-setup-and-inference
 #    # for an explanation and links to additional information.
-#    reference_cell_type: "automatic"
+#    # Multiple values can be specified as a list.
+#    # In that case, scCODA will be run using each of them one at a time and a
+#    # consensus vote will be applied.
+#    # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
+#    # for more information.
+#    reference_cell_types: "automatic"
 
 #    # Desired false discovery rate.
 #    # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#adjusting-the-false-discovery-rate
@@ -187,17 +192,41 @@ contrasts:
 #        palette: "BuPu"
 #        add_dots: True
 
-#  # H5ad related parameters.
-#  h5ad:
+#  # Parameters affecting how the workflow derives the consensus vote across
+#  # several runs of scCODA with difference reference cell types.
+#  # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
+#  # for more information.
+#  consensus_vote:
 
-#    # H5ad reading parameters.
-#    # See https://anndata.readthedocs.io/en/stable/generated/anndata.io.read_h5ad.html
-#    # for supported parameters and their documentation.
-#    read:
-#      backed: "r"
+#    # Maximum fraction of effect credibility across all specified reference
+#    # cell types for the respective effect to *not* be considered credible
+#    # 'largely independent' of the reference cell type (*i.e.* a fraction
+#    # greater than this threshold will be required).
+#    credibility_fraction_exclusive_min: 0.5
 
-#    # H5ad writing params.
-#    # See https://anndata.readthedocs.io/en/stable/generated/anndata.AnnData.write_h5ad.html
-#    # for supported parameters and their documentation.
-#    write:
-#      compression: "gzip"
+#  # Parameters affecting how the workflow handles specific file formats.
+#  file_formats:
+
+#    # H5ad related parameters.
+#    h5ad:
+
+#      # H5ad reading parameters.
+#      # See https://anndata.readthedocs.io/en/stable/generated/anndata.io.read_h5ad.html
+#      # for supported parameters and their documentation.
+#      read:
+#        backed: "r"
+
+#      # H5ad writing params.
+#      # See https://anndata.readthedocs.io/en/stable/generated/anndata.AnnData.write_h5ad.html
+#      # for supported parameters and their documentation.
+#      write:
+#        compression: "gzip"
+
+#    # TSV related parameters.
+#    tsv:
+
+#      # TSV writing params.
+#      # See https://docs.pola.rs/api/python/stable/reference/api/polars.DataFrame.write_csv.html
+#      # for supported parameters and their documentation.
+#      write:
+#        separator: "\t"

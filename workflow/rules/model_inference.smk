@@ -9,7 +9,7 @@
 # File:     workflow/rules/model_inference.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-23
-# Modified: 2025-04-28
+# Modified: 2025-04-29
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Fit scCODA model(s) for the scCODA Snakemake workflow.
 
@@ -40,11 +40,14 @@
 # Paths #
 #########
 
-# List of paths to H5ad files with scCODA results for one specific contrast
-# each.
+# List of paths to H5ad files with scCODA results for one specific contrast and
+# reference cell type combination each.
 SCCODA_RESULTS_H5ADS = [
-  PER_CONTRAST_RESULTS_DIR / contrast / SCCODA_RESULTS_H5AD_NAME
+  PER_CONTRAST_RESULTS_DIR / contrast /
+    PER_REFERENCE_CELL_TYPE_DIR_NAME / reference_cell_type /
+    SCCODA_RESULTS_H5AD_NAME
   for contrast in config["contrasts"]
+  for reference_cell_type in config["params"]["sccoda"]["reference_cell_types"]
 ]
 
 
@@ -59,10 +62,14 @@ rule model_inference_single_contrast:
                                CELL_COMPOSITION_H5AD_NAME)
   output:
     sccoda_results_h5ad = ensure(PER_CONTRAST_RESULTS_DIR / "{contrast}" /
+                                   PER_REFERENCE_CELL_TYPE_DIR_NAME /
+                                   "{reference_cell_type}" /
                                    SCCODA_RESULTS_H5AD_NAME,
                                  non_empty=True)
   log:
     notebook = ensure(PER_CONTRAST_LOGS_DIR / "{contrast}" /
+                        PER_REFERENCE_CELL_TYPE_DIR_NAME /
+                        "{reference_cell_type}" /
                         "model_inference.ipynb",
                       non_empty=True)
   conda:

@@ -6,9 +6,9 @@
 # About #
 #########
 
-# File:    workflow/schemas/params.schema.yaml
+# File:    workflow/schemas/params.config.schema.yaml
 # Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-04-24
+# Created: 2025-04-29
 # License: GNU All-Permissive License
 # Purpose: Define valid parameter configs for the scCODA Snakemake workflow.
 
@@ -17,7 +17,7 @@
 # License #
 ###########
 
-# Config JSON Schema YAML file for scCODA Snakemake workflow.
+# Params config JSON Schema YAML file for scCODA Snakemake workflow.
 # Copyright (C) 2025  Marcel Schilling
 
 # Copying and distribution of this file, with or without modification,
@@ -49,6 +49,17 @@ description: >-
 # Validation keywords #
 #######################
 
+# In the config we allow to define a single reference cell type as a string but
+# also to specify several in a list to trigger a consensus vote approach.
+# This is a convenience to avoid user error for the common simple case while
+# still allowing the more complex scenario.
+# Here, we define these options as sub-schemas to increase readability.
+$defs:
+  string_or_list_of_strings:
+    oneOf:
+      - type: string
+      - $ref: "common.schema.yaml#/$defs/list_of_strings"
+
 type: object
 
 properties:
@@ -56,13 +67,15 @@ properties:
   sccoda:
     type: object
     properties:
-      reference_cell_type: { type: string, default: automatic }
+      reference_cell_types:
+        $ref: "#/$defs/string_or_list_of_strings"
+        default: automatic
       est_fdr:
         type: number
         exclusiveMinimum: 0
         maximum: 1
         default: 0.05
-    default: { reference_cell_type: automatic, est_fdr: 0.05 }
+    default: { reference_cell_types: automatic, est_fdr: 0.05 }
     additionalProperties: false
 
   plot:
@@ -94,30 +107,59 @@ properties:
         boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
     additionalProperties: false
 
-  h5ad:
+  consensus_vote:
     type: object
     properties:
-      read:
+      credibility_fraction_exclusive_min:
+        type: number
+        minimum: 0
+        exclusiveMaximum: 1
+        default: 0.5
+
+    default: { credibility_fraction_exclusive_min: 0.5 }
+    additionalProperties: false
+
+  file_formats:
+    type: object
+    properties:
+      h5ad:
         type: object
         properties:
-          backed:
-            OneOf: [ { type: string, enum: [ r, r+ ] }, { type: bool } ]
-            default: r
-        default: { backed: r }
-      write:
+          read:
+            type: object
+            properties:
+              backed:
+                OneOf: [ { type: string, enum: [ r, r+ ] }, { type: bool } ]
+                default: r
+            default: { backed: r }
+          write:
+            type: object
+            properties: { compression: { type: string, default: gzip } }
+            default: { compression: gzip }
+        default: { read: { backed: r }, write: { compression: gzip } }
+      tsv:
         type: object
-        properties: { compression: { type: string, default: gzip } }
-        default: { compression: gzip }
-    default: { read: { backed: r }, write: { compression: gzip } }
+        properties:
+          write:
+            type: object
+            properties: { separator: { type: string, default: "\t" } }
+            default: { separator: "\t" }
+        default: { write: { separator: "\t" } }
+    default:
+      h5ad: { read: { backed: r }, write: { compression: gzip } }
+      tsv: { write: { separator: "\t" } }
     additionalProperties: false
 
 default:
 
-  sccoda: { reference_cell_type: automatic, est_fdr: 0.05 }
+  sccoda: { reference_cell_types: automatic, est_fdr: 0.05 }
   plot:
     cell_composition:
       stacked_barplot: { feature_name: samples, palette: tab20 }
       boxplots: { y_scale: log10, palette: BuPu, add_dots: True }
-  h5ad: { read: { backed: r }, write: { compression: gzip } }
+  consensus_vote: { credibility_fraction_exclusive_min: 0.5 }
+  file_formats:
+    h5ad: { read: { backed: r }, write: { compression: gzip } }
+    tsv: { write: { separator: "\t" } }
 
 additionalProperties: false

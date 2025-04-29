@@ -379,24 +379,30 @@ The `params:sccoda` subsection allows to specify optional parameters that
 how scCODA is run by the workflow.
 
 
-#### Reference cell type parameter
+#### Reference cell type(s) parameter
 
 The comparison of cell type abundances across conditions performed by scCODA
 requires a reference cell type that is assumed not to change across conditions.
-The `params:sccoda:reference_cell_type` parameter allows to optionally specify
-that reference cell type for the workflow.
+The `params:sccoda:reference_cell_types` parameter allows to optionally specify
+that (or several such; see below) reference cell type(s) for the workflow.
 See [the pertpy documentation][pertpy-sccoda-setup-and-inference] for an
 explanation and links to additional information.
+
+Multiple values can be specified as a list.
+In that case, scCODA will be run using each of them one at a time and a
+consensus vote will be applied.
+See [the pertpy documentation][pertpy-sccoda-multiple-references] for more
+information regarding this strategy.
 
 
 ##### Default value
 
-This is the default reference cell type parameter used by the workflow:
+This is the default reference cell type(s) parameter used by the workflow:
 
 ```yaml
 params:
   sccoda:
-    reference_cell_type: "automatic"
+    reference_cell_types: "automatic"
 ```
 
 
@@ -496,52 +502,130 @@ params:
 ```
 
 
-### H5ad parameters
+### Consensus vote parameters
 
-The `params:h5ad` subsection allows to specify optional parameters that modify
-how the workflow handles [H5ad][h5ad] files.
+The `params:consensus_vote` subsection allows to specify optional parameters
+that affect how the workflow derives the consensus vote across several runs of
+scCODA with difference reference cell types.
+
+See [the corresponding section in pertpy's advanced scCODA
+tutorial][pertpy-sccoda-multiple-references] for more information.
 
 
-#### H5ad reading parameters
+#### Credibility fraction threshold parameter
 
-The `params:h5ad:read` subsection allows to specify optional parameters to pass
-to [AnnData][anndata]'s [`anndata.io.read_h5ad`][anndata-read-h5ad] function.
+The general idea of running scCODA with multiple reference cell types is to
+identify cell types that show credible effects that are 'largely independent'
+of the (choice of) reference cell type (see [the
+documentation][pertpy-sccoda-multiple-references] referenced
+[above](#consensus-vote-parameters)).
+The definition of 'largely independent' is thereby such that the corresponding
+effect has to be credible in more than a certain fraction of all scCODA runs
+with different reference cell types.
+
+The `params:consensus_vote:credibility_fraction_exclusive_min` parameter allows
+to define that threshold.
+
+
+#### Default value
+
+This is the default value for the maximum fraction of effect credibility across
+all specified reference cell types for the respective effect to *not* be
+considered credible 'largely independent' of the reference cell type (*i.e.* a
+fraction greater than this threshold will be required):
+
+```yaml
+params:
+  consensus_vote:
+    credibility_fraction_exclusive_min: 0.5
+```
+
+
+### File format parameters
+
+The `params:file_formats` subsection allows to specify optional parameters that
+modify how the workflow handles specfic files.
+
+
+#### H5ad parameters
+
+The `params:file_formats:h5ad` subsection allows to specify optional parameters
+that modify how the workflow handles [H5ad][h5ad] files.
+
+
+##### H5ad reading parameters
+
+The `params:file_formats:h5ad:read` subsection allows to specify optional
+parameters to pass to [AnnData][anndata]'s
+[`anndata.io.read_h5ad`][anndata-read-h5ad] function.
 See [the corresponding documentation][anndata-read-h5ad] for all supported
 parameters and their documentation (including default values for parameters not
 listed [below](#default-values-2)).
 
 
-##### Default values
+###### Default values
 
 These are the default H5ad reading parameters used by the workflow:
 
 ```yaml
 params:
-  h5ad:
-    read:
-      backed: "r"
+  file_formats:
+    h5ad:
+      read:
+        backed: "r"
 ```
 
 
-#### H5ad writing parameters
+##### H5ad writing parameters
 
-The `params:h5ad:write` subsection allows to specify optional parameters to
-pass to [AnnData][anndata]'s [`anndata.AnnData.write_h5ad`][anndata-write-h5ad]
-function.
+The `params:file_formats:h5ad:write` subsection allows to specify optional
+parameters to pass to [AnnData][anndata]'s
+[`anndata.AnnData.write_h5ad`][anndata-write-h5ad] function.
 See [the corresponding documentation][anndata-write-h5ad] for all supported
 parameters and their documentation (including default values for parameters not
 listed [below](#default-values-3)).
 
 
-##### Default values
+###### Default values
 
 These are the default H5ad writing parameters used by the workflow:
 
 ```yaml
 params:
-  h5ad:
-    write:
-      compression: "gzip"
+  file_formats:
+    h5ad:
+      write:
+        compression: "gzip"
+```
+
+
+#### TSV parameters
+
+The `params:file_formats:tsv` subsection allows to specify optional parameters
+that modify how the workflow handles [TSV][tsv] files.
+
+
+##### TSV writing parameters
+
+The `params:file_formats:tsv:write` subsection allows to specify optional
+parameters to pass to [Polars][polars]'
+[`polars.DataFrame.write_csv`][polars-write-csv] function when used to write
+data to a TSV file.
+See [the corresponding documentation][poars-write-csv] for all supported
+parameters and their documentation (including default values for parameters not
+listed [below](#default-values-4)).
+
+
+###### Default values
+
+These are the default TSV writing parameters used by the workflow:
+
+```yaml
+params:
+  file_formats:
+    tsv:
+      write:
+        separator: "\t"
 ```
 
 
@@ -558,6 +642,7 @@ params:
 [pertpy-sccoda]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html "Pertpy scCODA tutorial"
 [python-howto-regex]: https://docs.python.org/3/howto/regex.html "Python regular expression HOWTO"
 [pertpy-sccoda-setup-and-inference]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#model-setup-and-inference "Pertpy scCODA model setup and inference tutorial"
+[pertpy-sccoda-multiple-references]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection "Pertpy scCODA multplice references tutorial"
 [wiki-fdr]: https://en.wikipedia.org/wiki/false_discovery_rate "Wikipedia article on FDR"
 [wiki-bayesian]: https://en.wikipedia.org/wiki/Bayesian_statistics "Wikipedia article on Bayesian statistics"
 [pertpy-sccoda-adjusting-the-fdr]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#adjusting-the-false-discovery-rate "Pertpy scCODA FDR adjusting tutorial"
@@ -568,3 +653,6 @@ params:
 [pertpy-sccoda-boxplots]: https://pertpy.readthedocs.io/en/latest/usage/tools/pertpy.tools.Sccoda.html#plot-boxplots "Pertpy cell composition boxplots function documentation"
 [anndata-read-h5ad]: https://anndata.readthedocs.io/en/stable/generated/anndata.io.read_h5ad.html "AnnData H5ad reading documentation"
 [anndata-write-h5ad]: https://anndata.readthedocs.io/en/stable/generated/anndata.AnnData.write_h5ad.html "AnnData H5ad writing documentation"
+[tsv]: https://en.wikipedia.org/wiki/Tab-separated_values "Wikipedia article for the TSV format"
+[polars]: https://pola.rs "Polars home page"
+[polars-write-csv]: https://docs.pola.rs/api/python/stable/reference/api/polars.DataFrame.write_csv.html "Polars CSV writing documentation"
