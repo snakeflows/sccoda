@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-23
+# Modified: 2025-04-29
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -187,7 +187,7 @@ contrasts:
 #        palette: "BuPu"
 #        add_dots: True
 
-#  # H5ad related paramaters.
+#  # H5ad related parameters.
 #  h5ad:
 
 #    # H5ad reading parameters.
