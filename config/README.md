@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-04-29)
+[#]: # (Modified: 2025-04-30)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -394,6 +394,18 @@ consensus vote will be applied.
 See [the pertpy documentation][pertpy-sccoda-multiple-references] for more
 information regarding this strategy.
 
+When setting a single value, two special values exist that trigger specific
+strategies:
+
+1. `automatic`: Lets scCODA pick the (single) 'best' reference type (see [the
+   corresponding documentation][pertpy-sccoda-prepare] for details).
+2. `all`: Runs scCODA with every celltype in the dataset as reference
+   individually and applies the consensus vote strategy (see [the corresponding
+   documentation][pertpy-sccoda-multiple-references] for details).
+
+Therefore, having a cell type called 'automatic' or 'all' in not supported by
+this workflow.
+
 
 ##### Default value
 
@@ -402,7 +414,7 @@ This is the default reference cell type(s) parameter used by the workflow:
 ```yaml
 params:
   sccoda:
-    reference_cell_types: "automatic"
+    reference_cell_types: "all"
 ```
 
 
@@ -643,6 +655,7 @@ params:
 [python-howto-regex]: https://docs.python.org/3/howto/regex.html "Python regular expression HOWTO"
 [pertpy-sccoda-setup-and-inference]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#model-setup-and-inference "Pertpy scCODA model setup and inference tutorial"
 [pertpy-sccoda-multiple-references]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection "Pertpy scCODA multplice references tutorial"
+[pertpy-sccoda-prepare]: https://pertpy.readthedocs.io/en/latest/usage/tools/pertpy.tools.Sccoda.html#prepare "Pertpy scCODA prepare function documentation"
 [wiki-fdr]: https://en.wikipedia.org/wiki/false_discovery_rate "Wikipedia article on FDR"
 [wiki-bayesian]: https://en.wikipedia.org/wiki/Bayesian_statistics "Wikipedia article on Bayesian statistics"
 [pertpy-sccoda-adjusting-the-fdr]: https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#adjusting-the-false-discovery-rate "Pertpy scCODA FDR adjusting tutorial"

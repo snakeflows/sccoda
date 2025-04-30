@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-29
+# Modified: 2025-04-30
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -292,17 +292,30 @@ validate(config["params"], schema="../schemas/params.config.schema.yaml")
 
 # Helper function to expand single reference cell type value string into single
 # value string list.
-def _expand_single_reference_cell_type(params_data):
+def _expand_single_reference_cell_type(params_data, h5ad_obs,
+                                       cell_type_identifier, input_h5ad):
   sccoda_params = params_data["sccoda"]
   reference_cell_types = sccoda_params["reference_cell_types"]
-  if isinstance(reference_cell_types, str):
+  if not isinstance(reference_cell_types, str):
+    return
+  if reference_cell_types != "all":
     sccoda_params["reference_cell_types"] = [ reference_cell_types ]
+  if not cell_type_identifier in h5ad_obs.columns:
+    raise WorkflowError(f"Identifier `{cell_type_identifier}` (specified as"
+                         " `cell_type` identifier) does not exist in input"
+                        f" H5ad file `{input_h5ad}`!""")
+  h5ad_cell_types = set(h5ad_obs[cell_type_identifier])
+  sccoda_params["reference_cell_types"] = list(h5ad_cell_types)
+
 
 # Apply (and verify) params data standardization as per the above helper
 # function.
 _standardize_config(config_dict=config["params"],
                     schema_file="../schemas/params.standardized.schema.yaml",
-                    standardization_fun=_expand_single_reference_cell_type)
+                    standardization_fun=_expand_single_reference_cell_type,
+                    h5ad_obs=_OBSERVATIONS,
+                    cell_type_identifier=config["identifiers"]["cell_type"],
+                    input_h5ad=config["input"]["annotated_scrnaseq_data"])
 del _expand_single_reference_cell_type
 del _standardize_config
 

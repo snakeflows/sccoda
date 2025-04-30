@@ -6,11 +6,12 @@
 # About #
 #########
 
-# File:    workflow/schemas/params.config.schema.yaml
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-04-29
-# License: GNU All-Permissive License
-# Purpose: Define valid parameter configs for the scCODA Snakemake workflow.
+# File:     workflow/schemas/params.config.schema.yaml
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-04-29
+# Modified: 2025-04-30
+# License:  GNU All-Permissive License
+# Purpose:  Define valid parameter configs for the scCODA Snakemake workflow.
 
 
 ###########
@@ -69,13 +70,13 @@ properties:
     properties:
       reference_cell_types:
         $ref: "#/$defs/string_or_list_of_strings"
-        default: automatic
+        default: all
       est_fdr:
         type: number
         exclusiveMinimum: 0
         maximum: 1
         default: 0.05
-    default: { reference_cell_types: automatic, est_fdr: 0.05 }
+    default: { reference_cell_types: all, est_fdr: 0.05 }
     additionalProperties: false
 
   plot:
@@ -152,7 +153,7 @@ properties:
 
 default:
 
-  sccoda: { reference_cell_types: automatic, est_fdr: 0.05 }
+  sccoda: { reference_cell_types: all, est_fdr: 0.05 }
   plot:
     cell_composition:
       stacked_barplot: { feature_name: samples, palette: tab20 }
