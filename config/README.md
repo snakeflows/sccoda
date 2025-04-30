@@ -623,7 +623,7 @@ The `params:file_formats:tsv:write` subsection allows to specify optional
 parameters to pass to [Polars][polars]'
 [`polars.DataFrame.write_csv`][polars-write-csv] function when used to write
 data to a TSV file.
-See [the corresponding documentation][poars-write-csv] for all supported
+See [the corresponding documentation][polars-write-csv] for all supported
 parameters and their documentation (including default values for parameters not
 listed [below](#default-values-4)).
 
