@@ -403,7 +403,7 @@ strategies:
    individually and applies the consensus vote strategy (see [the corresponding
    documentation][pertpy-sccoda-multiple-references] for details).
 
-Therefore, having a cell type called 'automatic' or 'all' in not supported by
+Therefore, having a cell type called 'automatic' or 'all' is not supported by
 this workflow.
 
 
