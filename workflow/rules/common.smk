@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-30
+# Modified: 2025-05-02
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -272,7 +272,7 @@ for key in ["reference", "alternative"]:
                           if multi_intersection else f" `{intersection}`")
     )
 
-# Validate the optional parameter section of the configuration (and set the
+# Validate the optional parameters section of the configuration (and set the
 # corresponding default values).
 # Note: As `params` is entirely optional, an empty dictionary is assigned
 # first, if necessary, to avoid a key error.
@@ -290,8 +290,9 @@ validate(config["params"], schema="../schemas/params.config.schema.yaml")
 # For an extra level of certainty, a more strict schema is used to verify the
 # generalized contrasts config.
 
-# Helper function to expand single reference cell type value string into single
-# value string list.
+# Helper function to expand the special `all` value to a list of all cell types
+# observed in the dataset and a single reference cell type value string into a
+# single value string list.
 def _expand_single_reference_cell_type(params_data, h5ad_obs,
                                        cell_type_identifier, input_h5ad):
   sccoda_params = params_data["sccoda"]
