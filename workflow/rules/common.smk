@@ -301,6 +301,7 @@ def _expand_single_reference_cell_type(params_data, h5ad_obs,
     return
   if reference_cell_types != "all":
     sccoda_params["reference_cell_types"] = [ reference_cell_types ]
+    return
   if not cell_type_identifier in h5ad_obs.columns:
     raise WorkflowError(f"Identifier `{cell_type_identifier}` (specified as"
                          " `cell_type` identifier) does not exist in input"
