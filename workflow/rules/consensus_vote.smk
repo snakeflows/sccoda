@@ -6,12 +6,13 @@
 # About #
 #########
 
-# File:    workflow/rules/consensus_vote.smk
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-04-29
-# License: GNU Affero General Public License version 3 or later
-# Purpose: Summarize scCODA results across reference cell types for the scCODA
-#          Snakemake workflow.
+# File:     workflow/rules/consensus_vote.smk
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-04-29
+# Modified: 2025-05-02
+# License:  GNU Affero General Public License version 3 or later
+# Purpose:  Summarize scCODA results across reference cell types for the scCODA
+#           Snakemake workflow.
 
 
 ###########
@@ -42,9 +43,9 @@
 
 # List of paths to TSV files with scCODA consensus vote results for one
 # specific contrast.
-SCCODA_CONSENSUS_VOTES_TSVS = [
+SCCODA_CONSENSUS_VOTE_TSVS = [
   PER_CONTRAST_RESULTS_DIR / contrast /
-    SCCODA_CONSENSUS_VOTES_TSV_NAME
+    SCCODA_CONSENSUS_VOTE_TSV_NAME
   for contrast in config["contrasts"]
 ]
 
@@ -67,7 +68,7 @@ rule consensus_vote_single_contrast:
   output:
     sccoda_consensus_vote_tsv = ensure(PER_CONTRAST_RESULTS_DIR /
                                          "{contrast}" /
-                                         SCCODA_CONSENSUS_VOTES_TSV_NAME,
+                                         SCCODA_CONSENSUS_VOTE_TSV_NAME,
                                        non_empty=True)
   log:
     notebook = ensure(PER_CONTRAST_LOGS_DIR / "{contrast}" /
@@ -86,7 +87,7 @@ rule consensus_vote_single_contrast:
 # Convenience pseudo-rule to summarize scCODA results across reference cell
 # types for all contrasts defined in the config.
 rule consensus_vote_all_contrasts:
-  input: SCCODA_CONSENSUS_VOTES_TSVS
+  input: SCCODA_CONSENSUS_VOTE_TSVS
 
 # Convenience pseudo-rule to summarize all scCODA results across reference cell
 # types.
