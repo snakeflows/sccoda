@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-04-30)
+[#]: # (Modified: 2025-05-05)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -617,6 +617,30 @@ The `params:file_formats:tsv` subsection allows to specify optional parameters
 that modify how the workflow handles [TSV][tsv] files.
 
 
+##### TSV reading parameters
+
+The `params:file_formats:tsv:read` subsection allows to specify optional
+parameters to pass to [Polars][polars]' [`polars.read_csv`][polars-read-csv]
+function when used to read data from a TSV file.
+See [the corresponding documentation][polars-read-csv] for all supported
+parameters and their documentation (including default values for parameters not
+listed [below](#default-values-4)).
+
+
+###### Default values
+
+These are the default TSV reading parameters used by the workflow:
+
+```yaml
+params:
+  file_formats:
+    tsv:
+      read:
+        separator: "\t"
+        n_threads: 1
+```
+
+
 ##### TSV writing parameters
 
 The `params:file_formats:tsv:write` subsection allows to specify optional
@@ -625,7 +649,7 @@ parameters to pass to [Polars][polars]'
 data to a TSV file.
 See [the corresponding documentation][polars-write-csv] for all supported
 parameters and their documentation (including default values for parameters not
-listed [below](#default-values-4)).
+listed [below](#default-values-5)).
 
 
 ###### Default values
@@ -638,6 +662,58 @@ params:
     tsv:
       write:
         separator: "\t"
+```
+
+#### Pickle parameters
+
+The `params:file_formats:pkl` subsection allows to specify optional parameters
+that modify how the workflow handles [Pickle][pickle] files.
+
+
+##### Pickle reading parameters
+
+The `params:file_formats:pkl:read` subsection allows to specify optional
+parameters to pass to the [`pickle.load`][pickle-laod] function to read
+Python objects from a ([binary][binary-file]) Pickle file.
+See [the corresponding documentation][pickle-load] for all supported
+parameters and their documentation (including default values for parameters not
+listed [below](#default-values-6)).
+
+
+###### Default values
+
+These are the default pickle reading parameters used by the workflow:
+
+```yaml
+params:
+  file_formats:
+    pkl:
+      read:
+        fix_imports: false
+```
+
+
+##### Pickle writing parameters
+
+The `params:file_formats:pkl:write` subsection allows to specify optional
+parameters to pass to the [`pickle.dump`][pickle-dump] function to write
+Python objects to a ([binary][binary-file]) Pickle file.
+See [the corresponding documentation][pickle-dump] for all supported
+parameters and their documentation (including default values for parameters not
+listed [below](#default-values-7)).
+
+
+###### Default values
+
+These are the default pickle writing parameters used by the workflow:
+
+```yaml
+params:
+  file_formats:
+    pkl:
+      write:
+        protocol: -1
+        fix_imports: false
 ```
 
 
@@ -668,4 +744,9 @@ params:
 [anndata-write-h5ad]: https://anndata.readthedocs.io/en/stable/generated/anndata.AnnData.write_h5ad.html "AnnData H5ad writing documentation"
 [tsv]: https://en.wikipedia.org/wiki/Tab-separated_values "Wikipedia article for the TSV format"
 [polars]: https://pola.rs "Polars home page"
+[polars-read-csv]: https://docs.pola.rs/api/python/stable/reference/api/polars.read_csv.html "Polars CSV reading documentation"
 [polars-write-csv]: https://docs.pola.rs/api/python/stable/reference/api/polars.DataFrame.write_csv.html "Polars CSV writing documentation"
+[pickle]: https://docs.python.org/3/library/pickle.html "Python documentation for the pickle module"
+[binary-file]: https://en.wikipedia.org/wiki/Binary_files "Wikipedia article for binary files"
+[pickle-load]: https://docs.python.org/3/library/pickle.html#pickle.load "Python documentation for pickle loading"
+[pickle-dump]: https://docs.python.org/3/library/pickle.html#pickle.dump "Python documentation for pickle dumping"

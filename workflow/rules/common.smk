@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-02
+# Modified: 2025-05-05
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -46,8 +46,11 @@ RESULTS_DIR_NAME = "results"
 LOGS_DIR_NAME = "logs"
 PER_CONTRAST_DIR_NAME = "per_contrast"
 PER_REFERENCE_CELL_TYPE_DIR_NAME = "per_reference_cell_type"
+PER_EST_FDR_DIR_NAME = "per_est_fdr"
 CELL_COMPOSITION_H5AD_SUFFIX = ".cell_composition.h5ad"
 SCCODA_RESULTS_H5AD_SUFFIX = ".sccoda_results.h5ad"
+SCCODA_MODEL_PKL_SUFFIX = ".sccoda_model.pkl"
+SCCODA_CREDIBLE_EFFECTS_TSV_SUFFIX = ".credible_effects.tsv"
 SCCODA_CONSENSUS_VOTE_TSV_SUFFIX = ".consensus_vote.tsv"
 
 
@@ -290,13 +293,18 @@ validate(config["params"], schema="../schemas/params.config.schema.yaml")
 # For an extra level of certainty, a more strict schema is used to verify the
 # generalized contrasts config.
 
-# Helper function to expand the special `all` value to a list of all cell types
-# observed in the dataset and a single reference cell type value string into a
-# single value string list.
-def _expand_single_reference_cell_type(params_data, h5ad_obs,
-                                       cell_type_identifier, input_h5ad):
+# Helper function to standardize the optional parameters section of the config
+# by expanding the special `all` value to a list of all cell types observed in
+# the dataset, single reference cell type value string into a single value
+# string list, and a single desired false discovery numerical value into a
+# single value numerical list.
+def _standardize_params(params_data, h5ad_obs, cell_type_identifier,
+                        input_h5ad):
   sccoda_params = params_data["sccoda"]
   reference_cell_types = sccoda_params["reference_cell_types"]
+  est_fdr = sccoda_params["est_fdr"]
+  if not isinstance(est_fdr, list):
+    sccoda_params["est_fdr"] = [ est_fdr ]
   if not isinstance(reference_cell_types, str):
     return
   if reference_cell_types != "all":
@@ -314,11 +322,11 @@ def _expand_single_reference_cell_type(params_data, h5ad_obs,
 # function.
 _standardize_config(config_dict=config["params"],
                     schema_file="../schemas/params.standardized.schema.yaml",
-                    standardization_fun=_expand_single_reference_cell_type,
+                    standardization_fun=_standardize_params,
                     h5ad_obs=_OBSERVATIONS,
                     cell_type_identifier=config["identifiers"]["cell_type"],
                     input_h5ad=config["input"]["annotated_scrnaseq_data"])
-del _expand_single_reference_cell_type
+del _standardize_params
 del _standardize_config
 
 # The palette to use for the cell composition stacked barplot is provided in
@@ -420,7 +428,9 @@ wildcard_constraints:
     escape(reference_cell_type)
     for reference_cell_type
     in config["params"]["sccoda"]["reference_cell_types"]
-  ])
+  ]),
+  est_fdr = '|'.join([ escape(f"{est_fdr}")
+                       for est_fdr in config["params"]["sccoda"]["est_fdr"] ])
 
 
 #########
@@ -439,6 +449,14 @@ CELL_COMPOSITION_H5AD_NAME = Path(SC_EXPRESSION_H5AD_NAME).with_suffix(
 SCCODA_RESULTS_H5AD_NAME = Path(SC_EXPRESSION_H5AD_NAME).with_suffix(
   SCCODA_RESULTS_H5AD_SUFFIX
 ).name
-SCCODA_CONSENSUS_VOTE_TSV_NAME = Path(SCCODA_RESULTS_H5AD_NAME).with_suffix(
-  SCCODA_CONSENSUS_VOTE_TSV_SUFFIX
+SCCODA_MODEL_PKL_NAME = Path(SC_EXPRESSION_H5AD_NAME).with_suffix(
+  SCCODA_MODEL_PKL_SUFFIX
+).name
+SCCODA_CREDIBLE_EFFECTS_TSV_NAME = Path(SCCODA_RESULTS_H5AD_NAME).with_suffix(
+  SCCODA_CREDIBLE_EFFECTS_TSV_SUFFIX
+).name
+SCCODA_CONSENSUS_VOTE_TSV_NAME = (
+  Path(SCCODA_CREDIBLE_EFFECTS_TSV_NAME).with_suffix(
+    SCCODA_CONSENSUS_VOTE_TSV_SUFFIX
+  )
 ).name

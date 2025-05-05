@@ -9,7 +9,7 @@
 # File:     workflow/schemas/params.config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-04-30
+# Modified: 2025-05-05
 # License:  GNU All-Permissive License
 # Purpose:  Define valid parameter configs for the scCODA Snakemake workflow.
 
@@ -52,14 +52,34 @@ description: >-
 
 # In the config we allow to define a single reference cell type as a string but
 # also to specify several in a list to trigger a consensus vote approach.
-# This is a convenience to avoid user error for the common simple case while
-# still allowing the more complex scenario.
-# Here, we define these options as sub-schemas to increase readability.
+# Similarly, the desired false discovery rate can be specified as a single
+# numeric value or as a list of several values to get results for
+# independently.
+# These are conveniences to avoid user error for the common simple cases while
+# still allowing the more complex scenarios.
+# Here, we define these options as sub-schemas to increase readability and
+# enable re-using the same definitions in the further constraint schema in
+# `workflow/schemas/params.standardized.schema.yaml` used for further
+# validation after standardizing the data.
+# See `workflow/rules/common.smk` for details.
 $defs:
   string_or_list_of_strings:
     oneOf:
       - type: string
       - $ref: "common.schema.yaml#/$defs/list_of_strings"
+  valid_fdr:
+    type: number
+    exclusiveMinimum: 0
+    maximum: 1
+  list_of_valid_fdrs:
+    type: array
+    items: { $ref: "#/$defs/valid_fdr" }
+    minItems: 1
+    uniqueItems: true
+  valid_fdr_or_list_of_such:
+    oneOf:
+      - $ref: "#/$defs/valid_fdr"
+      - $ref: "#/$defs/list_of_valid_fdrs"
 
 type: object
 
@@ -72,9 +92,7 @@ properties:
         $ref: "#/$defs/string_or_list_of_strings"
         default: all
       est_fdr:
-        type: number
-        exclusiveMinimum: 0
-        maximum: 1
+        $ref: "#/$defs/valid_fdr_or_list_of_such"
         default: 0.05
     default: { reference_cell_types: all, est_fdr: 0.05 }
     additionalProperties: false
@@ -141,14 +159,41 @@ properties:
       tsv:
         type: object
         properties:
+          read:
+            type: object
+            properties:
+              separator: { type: string, default: "\t" }
+              n_threads: { type: integer, minimum: 1,  default: 1 }
+            default: { separator: "\t", n_threads: 1 }
           write:
             type: object
             properties: { separator: { type: string, default: "\t" } }
             default: { separator: "\t" }
         default: { write: { separator: "\t" } }
+      pkl:
+        type: object
+        properties:
+          read:
+            type: object
+            properties: { fix_imports: { type: boolean, default: false } }
+            default: { fix_imports: false }
+          write:
+            type: object
+            properties:
+              protocol: { type: integer, default: -1 }
+              fix_imports: { type: boolean, default: false }
+            default: { protocol: -1, fix_imports: false }
+          default:
+            read: { fix_imports: false }
+            write: { protocol: -1, fix_imports: false }
     default:
       h5ad: { read: { backed: r }, write: { compression: gzip } }
-      tsv: { write: { separator: "\t" } }
+      tsv:
+        read: { separator: "\t" , n_threads: 1}
+        write: { separator: "\t" }
+      pkl:
+        read: { fix_imports: false }
+        write: { protocol: -1, fix_imports: false }
     additionalProperties: false
 
 default:
@@ -161,6 +206,11 @@ default:
   consensus_vote: { credibility_fraction_exclusive_min: 0.5 }
   file_formats:
     h5ad: { read: { backed: r }, write: { compression: gzip } }
-    tsv: { write: { separator: "\t" } }
+    tsv:
+      read: { separator: "\t" , n_threads: 1}
+      write: { separator: "\t" }
+    pkl:
+      read: { fix_imports: false }
+      write: { protocol: -1, fix_imports: false }
 
 additionalProperties: false

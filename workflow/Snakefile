@@ -9,7 +9,7 @@
 # File:     workflow/Snakefile
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-29
+# Modified: 2025-05-05
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Main Snakefile for the scCODA Snakemake workflow.
 
@@ -77,6 +77,9 @@ include: "rules/summarize_cell_composition.smk"
 
 # Model inference.
 include: "rules/model_inference.smk"
+
+# Credible effects determination.
+include: "rules/credible_effects_determination.smk"
 
 # Consensus vote.
 include: "rules/consensus_vote.smk"

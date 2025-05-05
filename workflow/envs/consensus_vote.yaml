@@ -6,12 +6,13 @@
 # About #
 #########
 
-# File:    workflow/envs/consensus_vote.yaml
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-04-29
-# License: GNU All-Permissive License
-# Purpose: Define conda environment consensus vote step of the scCODA Snakemake
-#          workflow.
+# File:     workflow/envs/consensus_vote.yaml
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-04-29
+# Modified: 2025-05-05
+# License:  GNU All-Permissive License
+# Purpose:  Define conda environment consensus vote step of the scCODA
+#           Snakemake workflow.
 
 
 ###########
@@ -51,21 +52,6 @@ dependencies:
 
   # Required to pretty-print config (nested dictionaries).
   - yaml
-
-  # Required to read input scCODA results from H5ad file.
-  - anndata
-
-  # Requried to query credible effects from the scCODA models.
-  # Notes:
-  #  * scCODA is not maintained anymore.
-  #  * pertpy is the official successor.
-  #  * pertpy is not (yet) on conda (see
-  #     https://github.com/conda-forge/staged-recipes/pull/29655).
-  #  * conda can install packages (in this case pertpy) directly from Pypi via
-  #    `pip`:
-  - pip
-  - pip:
-    - pertpy[coda]
 
   # Required to merge (tabular) credible effects data (faster than `pandas`).
   # Use LTS version to ensure support of older CPUs.

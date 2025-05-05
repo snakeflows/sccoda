@@ -9,7 +9,7 @@
 # File:     workflow/rules/consensus_vote.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-05-02
+# Modified: 2025-05-05
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Summarize scCODA results across reference cell types for the scCODA
 #           Snakemake workflow.
@@ -42,10 +42,12 @@
 #########
 
 # List of paths to TSV files with scCODA consensus vote results for one
-# specific contrast.
+# specific contrast and desired false discovery rate.
 SCCODA_CONSENSUS_VOTE_TSVS = [
   PER_CONTRAST_RESULTS_DIR / contrast /
+    PER_EST_FDR_DIR_NAME / f"{est_fdr}" /
     SCCODA_CONSENSUS_VOTE_TSV_NAME
+  for est_fdr in config["params"]["sccoda"]["est_fdr"]
   for contrast in config["contrasts"]
 ]
 
@@ -56,26 +58,30 @@ SCCODA_CONSENSUS_VOTE_TSVS = [
 
 # Summarize scCODA results across reference cell types using the corresponding
 # Jupyter Notebook as script & log.
-rule consensus_vote_single_contrast:
+rule consensus_vote_single_contrast_and_fdr:
   input:
-    sccoda_results_h5ads = [
+    sccoda_per_reference_cell_type_credible_effects_tsvs = [
       PER_CONTRAST_RESULTS_DIR / "{contrast}" /
         PER_REFERENCE_CELL_TYPE_DIR_NAME / reference_cell_type /
-        SCCODA_RESULTS_H5AD_NAME
+        PER_EST_FDR_DIR_NAME / "{est_fdr}" /
+        SCCODA_CREDIBLE_EFFECTS_TSV_NAME
       for reference_cell_type in
         config["params"]["sccoda"]["reference_cell_types"]
     ]
   output:
     sccoda_consensus_vote_tsv = ensure(PER_CONTRAST_RESULTS_DIR /
                                          "{contrast}" /
+                                         PER_EST_FDR_DIR_NAME / "{est_fdr}" /
                                          SCCODA_CONSENSUS_VOTE_TSV_NAME,
                                        non_empty=True)
   log:
     notebook = ensure(PER_CONTRAST_LOGS_DIR / "{contrast}" /
+                        PER_EST_FDR_DIR_NAME / "{est_fdr}" /
                         "consensus_vote.ipynb",
                       non_empty=True)
   conda:
     "../envs/consensus_vote.yaml"
+  threads: config["params"]["file_formats"]["tsv"]["read"]["n_threads"]
   notebook:
     "../notebooks/consensus_vote.py.ipynb"
 
@@ -85,11 +91,12 @@ rule consensus_vote_single_contrast:
 ###########
 
 # Convenience pseudo-rule to summarize scCODA results across reference cell
-# types for all contrasts defined in the config.
-rule consensus_vote_all_contrasts:
+# types for all contrasts and desired false discovery rates defined in the
+# config.
+rule consensus_vote_all_contrasts_and_fdrs:
   input: SCCODA_CONSENSUS_VOTE_TSVS
 
 # Convenience pseudo-rule to summarize all scCODA results across reference cell
 # types.
 rule consensus_vote_all:
-  input: rules.consensus_vote_all_contrasts.input
+  input: rules.consensus_vote_all_contrasts_and_fdrs.input

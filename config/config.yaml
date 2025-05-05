@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-30
+# Modified: 2025-05-05
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -232,8 +232,31 @@ contrasts:
 #    # TSV related parameters.
 #    tsv:
 
+#      # TSV reading params.
+#      # See https://docs.pola.rs/api/python/stable/reference/api/polars.read_csv.html
+#      # for supported parameters and their documentation.
+#      read:
+#        separator: "\t"
+#        n_threads: 1
+
 #      # TSV writing params.
 #      # See https://docs.pola.rs/api/python/stable/reference/api/polars.DataFrame.write_csv.html
 #      # for supported parameters and their documentation.
 #      write:
 #        separator: "\t"
+
+#    # Pickle related parameters.
+#    pkl:
+
+#      # Pickle reading params.
+#      # See https://docs.python.org/3/library/pickle.html#pickle.load for
+#      # supported parameters and their documentation.
+#      read:
+#        fix_imports: false
+
+#      # Pickle writing params.
+#      # See https://docs.python.org/3/library/pickle.html#pickle.dump for
+#      # supported parameters and their documentation.
+#      write:
+#        protocol: -1
+#        fix_imports: false

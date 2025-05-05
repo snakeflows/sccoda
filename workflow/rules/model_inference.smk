@@ -9,7 +9,7 @@
 # File:     workflow/rules/model_inference.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-23
-# Modified: 2025-04-29
+# Modified: 2025-05-05
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Fit scCODA model(s) for the scCODA Snakemake workflow.
 
@@ -50,6 +50,11 @@ SCCODA_RESULTS_H5ADS = [
   for reference_cell_type in config["params"]["sccoda"]["reference_cell_types"]
 ]
 
+# List of paths to pickle files with scCODA model for one specific contrast and
+# reference cell type combination each.
+SCCODA_MODEL_PKLS = [ sccoda_results_h5ad.parent / SCCODA_MODEL_PKL_NAME
+                      for sccoda_results_h5ad in SCCODA_RESULTS_H5ADS ]
+
 
 #########
 # Rules #
@@ -65,7 +70,12 @@ rule model_inference_single_contrast:
                                    PER_REFERENCE_CELL_TYPE_DIR_NAME /
                                    "{reference_cell_type}" /
                                    SCCODA_RESULTS_H5AD_NAME,
-                                 non_empty=True)
+                                 non_empty=True),
+    sccoda_model_pkl = ensure(PER_CONTRAST_RESULTS_DIR / "{contrast}" /
+                                PER_REFERENCE_CELL_TYPE_DIR_NAME /
+                                "{reference_cell_type}" /
+                                SCCODA_MODEL_PKL_NAME,
+                              non_empty=True)
   log:
     notebook = ensure(PER_CONTRAST_LOGS_DIR / "{contrast}" /
                         PER_REFERENCE_CELL_TYPE_DIR_NAME /
@@ -85,7 +95,9 @@ rule model_inference_single_contrast:
 # Convenience pseudo-rule to fit scCODA model for all contrasts defined in the
 # config.
 rule model_inference_all_contrasts:
-  input: SCCODA_RESULTS_H5ADS
+  input:
+    sccoda_results_h5ads = SCCODA_RESULTS_H5ADS,
+    sccoda_model_pkls = SCCODA_MODEL_PKLS
 
 # Convenience pseudo-rule to fit all scCODA models.
 rule model_inference_all:
