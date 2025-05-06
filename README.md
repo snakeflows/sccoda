@@ -168,7 +168,7 @@ table's header followed by a message such as the following:
 > [help][itables-troubleshooting]?)
 
 In this case, you have to follow [the instructions linked in the error message
-above regarding trusting the notebook][itables-troubleshooting]:
+above regarding trusting the notebook][itables-troubleshooting-trust]:
 
 1. Click on 'View' in Jupyter's menu bar.
 2. Click on 'Activate Command Palette'.
