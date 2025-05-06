@@ -9,7 +9,7 @@
 # File:     workflow/Snakefile
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-05
+# Modified: 2025-05-06
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Main Snakefile for the scCODA Snakemake workflow.
 
@@ -50,7 +50,7 @@ from snakemake.utils import min_version
 
 # This workflow specifies the use of conda via the `software-deployment-method`
 # parameter that was introduced in Snakemake 8.
-# It was tested with version 9.3.2 but a search through the changelog for
+# It was tested with version 9.3.3 but a search through the changelog for
 # features added in-between did not reveal anything that should affect this
 # workflow.
 min_version("8.0.0")
