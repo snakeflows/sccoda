@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-05-05)
+[#]: # (Modified: 2025-05-06)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -429,6 +429,10 @@ The `params:sccoda:est_fdr` parameter allows to optionally adjust the FDR
 threshold for the workflow.
 See [the pertpy documentation][pertpy-sccoda-adjusting-the-fdr] for an
 explanation and recommendations.
+
+This workflow supports providing a list of several desired FDR values.
+In that case, credible effects are determined for each of the provided
+desired FDR values separately.
 
 
 ##### Default value
