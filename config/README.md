@@ -99,7 +99,7 @@ The input H5ad file (see [above](#input-data-configuration)) must contain
 'observations' (*i.e.* metadata columns) defining which cells to consider (and
 how to group them) when running scCODA.
 
-The (coloumn) names of these observations will be referred to as 'identifiers'
+The (column) names of these observations will be referred to as 'identifiers'
 throughout the workflow documentation must be specified in the section of the
 same name in [the `config.yaml` file](config.yaml).
 
