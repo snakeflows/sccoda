@@ -9,7 +9,7 @@
 # File:     workflow/envs/consensus_vote.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-05-05
+# Modified: 2025-05-06
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment consensus vote step of the scCODA
 #           Snakemake workflow.
@@ -56,3 +56,6 @@ dependencies:
   # Required to merge (tabular) credible effects data (faster than `pandas`).
   # Use LTS version to ensure support of older CPUs.
   - polars-lts-cpu
+
+  # Required to pretty-print `DataFrame`s.
+  - itables

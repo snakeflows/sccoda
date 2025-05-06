@@ -9,7 +9,7 @@
 # File:     workflow/envs/summarize_cell_composition.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-10
-# Modified: 2025-04-23
+# Modified: 2025-05-06
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment for cell composition summary step of the
 #           scCODA Snakemake workflow.
@@ -63,6 +63,9 @@ dependencies:
 
   # Required to convert `pandas.DataFrame`s to `polars` ones.
   - pyarrow
+
+  # Required to pretty-print `DataFrame`s.
+  - itables
 
   # Requried to summarize celltype composition from input scRNA-seq data.
   # Notes:

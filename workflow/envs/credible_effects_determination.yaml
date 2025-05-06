@@ -8,7 +8,7 @@
 
 # File:    workflow/envs/credible_effects_determination.yaml
 # Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-05-05
+# Created: 2025-05-06
 # License: GNU All-Permissive License
 # Purpose: Define conda environment for credible effects determination step of
 #          the scCODA Snakemake workflow.
@@ -73,3 +73,6 @@ dependencies:
   #  step).
   # Use LTS version to ensure support of older CPUs.
   - polars-lts-cpu
+
+  # Required to pretty-print `DataFrame`s.
+  - itables
