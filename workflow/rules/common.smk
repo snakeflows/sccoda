@@ -250,8 +250,8 @@ del _standardize_contrasts
 # `frozenset`s appears to be even more appropriate.
 # Those casts also enable to check for overlaps between each contrast's
 # 'reference' and 'alternative' definitions.
-for key in ["reference", "alternative"]:
-  for contrast, contrast_data in config["contrasts"].items():
+for contrast, contrast_data in config["contrasts"].items():
+  for key in [ "reference", "alternative" ]:
     contrast_data[key]["values"] = frozenset(contrast_data[key]["values"])
   if not contrast_data["reference"]["values"].isdisjoint(
       contrast_data["alternative"]["values"]):
