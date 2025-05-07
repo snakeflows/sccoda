@@ -8,7 +8,7 @@
 # File:     workflow/schemas/contrasts.expanded.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-09
-# Modified: 2025-04-24
+# Modified: 2025-05-07
 # License:  GNU All-Permissive License
 # Purpose:  Define valid contrasts configs after expanding simplified syntax
 #           for the scCODA Snakemake workflow.
@@ -85,7 +85,5 @@ allOf:
   - $ref: contrasts.config.schema.yaml
   - additionalProperties:
       properties:
-        reference:
-          $ref: "#/$defs/named_value_list_or_regex"
-        alternative:
-          $ref: "#/$defs/named_value_list_or_regex"
+        reference: { $ref: "#/$defs/named_value_list_or_regex" }
+        alternative: { $ref: "#/$defs/named_value_list_or_regex" }
