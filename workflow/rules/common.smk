@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-05
+# Modified: 2025-05-07
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -152,10 +152,9 @@ def _standardize_contrast_values(contrasts_dict, standardize_value_fun,
 # avoid an error.
 def _standardize_contrasts(contrasts_dict, schema_file, standardize_value_fun,
                            **kwargs):
-  _standardize_config(contrasts_dict, schema_file,
-                      _standardize_contrast_values,
-                      standardize_value_fun=standardize_value_fun,
-                      **kwargs)
+  _standardize_config(config_dict=contrasts_dict, schema_file=schema_file,
+                      standardization_fun=_standardize_contrast_values,
+                      standardize_value_fun=standardize_value_fun, **kwargs)
 
 # Helper function to expand single contrast value strings into single value
 # string lists re-using the values as names.
