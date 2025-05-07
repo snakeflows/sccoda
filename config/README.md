@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-05-06)
+[#]: # (Modified: 2025-05-07)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -172,8 +172,8 @@ The assignment of each cell to either of these to groups (if any) is based on a
 
 To refer to a specific contrast (*e.g.* in reports, logs, plots, output file
 names, etc.), it must be given a (unique!) name.
-In addition, each contrasts requires *exactly* the following three properties
-to be defined:
+In addition, each contrast requires *exactly* the following three properties to
+be defined:
 
 1. `observation`: name of the 'observation' to subset/split the cells by (see
    above),
