@@ -70,19 +70,14 @@ $defs:
     oneOf:
       - type: string
       - $ref: "common.schema.yaml#/$defs/nonempty_stringset"
-  valid_fdr:
-    type: number
-    exclusiveMinimum: 0
-    maximum: 1
+  valid_fdr: { type: number, exclusiveMinimum: 0, maximum: 1 }
   list_of_valid_fdrs:
     type: array
     items: { $ref: "#/$defs/valid_fdr" }
     minItems: 1
     uniqueItems: true
   valid_fdr_or_list_of_such:
-    oneOf:
-      - $ref: "#/$defs/valid_fdr"
-      - $ref: "#/$defs/list_of_valid_fdrs"
+    oneOf: [ $ref: "#/$defs/valid_fdr", $ref: "#/$defs/list_of_valid_fdrs" ]
 
 type: object
 
@@ -94,9 +89,7 @@ properties:
       reference_cell_types:
         $ref: "#/$defs/string_or_nonempty_stringset"
         default: all
-      est_fdr:
-        $ref: "#/$defs/valid_fdr_or_list_of_such"
-        default: 0.05
+      est_fdr: { $ref: "#/$defs/valid_fdr_or_list_of_such", default: 0.05 }
     default: { reference_cell_types: all, est_fdr: 0.05 }
     additionalProperties: false
 

@@ -79,10 +79,7 @@ $defs:
       value: { type: string }
       values: { $ref: "common.schema.yaml#/$defs/nonempty_stringset" }
       regex: { type: string }
-    oneOf:
-      - required: [ value ]
-      - required: [ values ]
-      - required: [ regex ]
+    oneOf: [ required: [ value ], required: [ values ], required: [ regex ] ]
     additionalProperties: false
   string_or_list_or_value:
     oneOf:

@@ -9,7 +9,7 @@
 # File:     workflow/schemas/config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-29
+# Modified: 2025-05-08
 # License:  GNU All-Permissive License
 # Purpose:  Define valid configs for the scCODA Snakemake workflow.
 
@@ -62,9 +62,7 @@ properties:
 
   identifiers:
     type: object
-    properties:
-      cell_type: { type: string }
-      sample: { type: string }
+    properties: { cell_type: { type: string }, sample: { type: string } }
     required: [ cell_type, sample ]
     additionalProperties: false
 
