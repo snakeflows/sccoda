@@ -160,7 +160,7 @@ contrasts:
 #    # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
 #    # for more information.
 #    # `all` lets scCODA pick the (single) 'best' reference type (see
-#    # https://pertpy.readthedocs.io/en/latest/usage/tools/pertpy.tools.Sccoda.html#prepare
+#    # https://pertpy.readthedocs.io/en/latest/api/tools/pertpy.tools.Sccoda.html#prepare
 #    # for details).
 #    #  `all` runs scCODA with every celltype in the dataset as reference
 #    # individually and applies the consensus vote strategy (see
@@ -184,7 +184,7 @@ contrasts:
 #    cell_composition:
 
 #      # Cell composition stacked barplot params.
-#      # See https://pertpy.readthedocs.io/en/latest/usage/tools/pertpy.tools.Sccoda.html#plot-stacked-barplot
+#      # See https://pertpy.readthedocs.io/en/latest/api/tools/pertpy.tools.Sccoda.html#plot-stacked-barplot
 #      # for all supported parameters and their documentation (including
 #      # default values for parameters not listed below).
 #      # Note: `pertpy.tools.Sccoda.plot_stacked_barplot`'s `palette` parameter
@@ -199,7 +199,7 @@ contrasts:
 #        palette: "tab20"
 
 #      # Cell composition boxplot params.
-#      # See https://pertpy.readthedocs.io/en/latest/usage/tools/pertpy.tools.Sccoda.html#plot-boxplots
+#      # See https://pertpy.readthedocs.io/en/latest/api/tools/pertpy.tools.Sccoda.html#plot-boxplots
 #      # for all supported parameters and their documentation (including
 #      # default values for parameters not listed below).
 #      boxplots:

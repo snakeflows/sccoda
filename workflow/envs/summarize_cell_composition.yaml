@@ -9,7 +9,7 @@
 # File:     workflow/envs/summarize_cell_composition.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-10
-# Modified: 2025-05-06
+# Modified: 2025-05-08
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment for cell composition summary step of the
 #           scCODA Snakemake workflow.
@@ -44,8 +44,9 @@ channels:
 dependencies:
 
   # Required to run Jupyter Notebook.
-  # Note: pertpy (see below) does not (yet) support Python 3.13 and newer (see
-  #       https://github.com/scverse/pertpy/pull/720).
+  # Note: decoupler-py (and therefore pertpy (see below)) does not (yet)
+  #       support Python 3.13 and newer (see
+  #       https://github.com/saezlab/decoupler-py/issues/180)
   - python<3.13
   - ipykernel
   - notebook
@@ -77,4 +78,4 @@ dependencies:
   #    `pip`:
   - pip
   - pip:
-    - pertpy[coda]
+    - pertpy
