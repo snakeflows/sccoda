@@ -9,7 +9,7 @@
 # File:     workflow/envs/consensus_vote.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-05-06
+# Modified: 2025-05-08
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment consensus vote step of the scCODA
 #           Snakemake workflow.
@@ -44,9 +44,7 @@ channels:
 dependencies:
 
   # Required to run Jupyter Notebook.
-  # Note: pertpy (see below) does not (yet) support Python 3.13 and newer (see
-  #       https://github.com/scverse/pertpy/pull/720).
-  - python<3.13
+  - python
   - ipykernel
   - notebook
 
