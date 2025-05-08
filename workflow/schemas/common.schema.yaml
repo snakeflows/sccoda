@@ -6,12 +6,13 @@
 # About #
 #########
 
-# File:    workflow/schemas/common.schema.yaml
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-04-29
-# License: GNU All-Permissive License
-# Purpose: Define sub-schemas used in several schemas of the scCODA Snakemake
-#          workflow.
+# File:     workflow/schemas/common.schema.yaml
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-04-29
+# Modified: 2025-05-08
+# License:  GNU All-Permissive License
+# Purpose:  Define sub-schemas used in several schemas of the scCODA Snakemake
+#           workflow.
 
 
 ###########
@@ -51,8 +52,5 @@ description: >-
 ##########################
 
 $defs:
-  list_of_strings:
-    type: array
-    items: { type: string }
-    minItems: 1
-    uniqueItems: true
+  stringset: { type: array, items: { type: string }, uniqueItems: true }
+  nonempty_stringset: { allOf: [ $ref: "#/$defs/stringset", minItems: 1 ] }

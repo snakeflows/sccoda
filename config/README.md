@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-05-07)
+[#]: # (Modified: 2025-05-08)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -172,8 +172,8 @@ The assignment of each cell to either of these to groups (if any) is based on a
 
 To refer to a specific contrast (*e.g.* in reports, logs, plots, output file
 names, etc.), it must be given a (unique!) name.
-In addition, each contrast requires *exactly* the following three properties to
-be defined:
+In addition, each contrast requires *at least* the following three properties
+to be defined:
 
 1. `observation`: name of the 'observation' to subset/split the cells by (see
    above),
@@ -225,6 +225,14 @@ must:
    *either* the 'reference' *or* the 'alternative' group of any given contrast,
    but not both).
 
+In addition to those three mandatory properties described above, each contrast
+*might* have an additional `confounders` property specifying (an) additional
+'observation(s)' to include as confounding factor(s) in the scCODA model.
+This can either be a single 'observation' or a list 'observations'.
+All of the 'observations' defined as confounding factors must exist as columns
+in (the `obs` element of) the `AnnData` object stored in [the input H5ad
+file](#input-data-configuration).
+
 
 ### Examples:
 
@@ -254,6 +262,9 @@ contrasts:
     alternative:
       name: "treatB"
       regex: "^treatB_rep"
+    confounders:
+      - "batch"
+      - "age"
 ```
 
 Note that all of the following definitions are equivalent:
@@ -271,6 +282,8 @@ contrasts:
       name: "KO"
       values:
         - "KO"
+    confounders:
+      - "replicate"
 ```
 
 ```yaml
@@ -286,6 +299,8 @@ contrasts:
       name: KO
       values:
         - KO
+    confounders:
+      - replicate
 ```
 
 ```yaml
@@ -299,6 +314,7 @@ contrasts:
     alternative:
       name: KO
       values: [ KO ]
+    confounders: [ replicate ]
 ```
 
 ```yaml
@@ -312,6 +328,7 @@ contrasts:
     alternative:
       name: KO
       values: [KO]
+    confounders: [replicate]
 ```
 
 ```yaml
@@ -326,6 +343,7 @@ contrasts:
     alternative:
       name: KO
       value: KO
+    confounders: replicate
 ```
 
 ```yaml
@@ -335,6 +353,7 @@ contrasts:
     observation: genotype
     reference: { name: WT, value: WT }
     alternative: { name: KO,  value: KO }
+    confounders: replicate
 ```
 
 ```yaml
@@ -344,6 +363,7 @@ contrasts:
     observation: genotype
     reference: { value: WT }
     alternative: { value: KO }
+    confounders: replicate
 ```
 
 ```yaml
@@ -353,6 +373,7 @@ contrasts:
     observation: genotype
     reference: WT
     alternative: KO
+    confounders: replicate
 ```
 
 Note: While most of the equivalences illustrated above are directly derived from

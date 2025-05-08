@@ -9,7 +9,7 @@
 # File:     workflow/schemas/contrasts.config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-29
+# Modified: 2025-05-08
 # License:  GNU All-Permissive License
 # Purpose:  Define valid contrasts configs for the scCODA Snakemake workflow.
 
@@ -46,6 +46,8 @@ description: >-
   either a list of strings (observation values), a plain string value (single
   observation value), or a regular expression.
   Also, providing a `name` for those (groups of) values is optional.
+  Additionally, makes the `confounders` property optional and allows single
+  values to be specified as plain strings or as list of such.
   Used to validate the `contrasts` property defined in the `config/config.yaml`
   configuration file provided by the user of the scCODA Snakemake workflow.
 
@@ -75,7 +77,7 @@ $defs:
     properties:
       name: { type: string }
       value: { type: string }
-      values: { $ref: "common.schema.yaml#/$defs/list_of_strings" }
+      values: { $ref: "common.schema.yaml#/$defs/nonempty_stringset" }
       regex: { type: string }
     oneOf:
       - required: [ value ]
@@ -85,8 +87,10 @@ $defs:
   string_or_list_or_value:
     oneOf:
       - type: string
-      - $ref: "common.schema.yaml#/$defs/list_of_strings"
+      - $ref: "common.schema.yaml#/$defs/nonempty_stringset"
       - $ref: "#/$defs/value_string_or_list_or_regex"
+  string_or_stringset:
+    oneOf: [ type: string, $ref: "common.schema.yaml#/$defs/stringset" ]
 
 type: object
 
@@ -102,6 +106,7 @@ additionalProperties:
     observation: { type: string }
     reference: { $ref: "#/$defs/string_or_list_or_value" }
     alternative: { $ref: "#/$defs/string_or_list_or_value" }
+    confounders: { $ref: "#/$defs/string_or_stringset", default: [ ] }
   required: [ observation, reference, alternative ]
   additionalProperties: false
 

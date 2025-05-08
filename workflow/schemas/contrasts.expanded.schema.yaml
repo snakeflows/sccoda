@@ -8,7 +8,7 @@
 # File:     workflow/schemas/contrasts.expanded.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-09
-# Modified: 2025-05-07
+# Modified: 2025-05-08
 # License:  GNU All-Permissive License
 # Purpose:  Define valid contrasts configs after expanding simplified syntax
 #           for the scCODA Snakemake workflow.
@@ -47,6 +47,8 @@ description: >-
   either a list of strings ([single] observation value[s]), or a regular
   expression.
   Also, a `name` for those (groups of) values is required.
+  Additionally, the `confounders` property is non-optional and must be a list
+  of strings.
   Used to validate the `contrasts` property defined in the `config/config.yaml`
   configuration file after expanding single value strings to single value
   string lists and explicitly assigning implicit names.
@@ -87,3 +89,5 @@ allOf:
       properties:
         reference: { $ref: "#/$defs/named_value_list_or_regex" }
         alternative: { $ref: "#/$defs/named_value_list_or_regex" }
+        confounders: { $ref: "common.schema.yaml#/$defs/stringset" }
+      required: [ confounders ]

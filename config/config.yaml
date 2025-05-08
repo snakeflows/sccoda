@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-06
+# Modified: 2025-05-08
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -84,7 +84,7 @@ identifiers:
 contrasts:
 
   # First contrast: general format; `cohort` column identifies several
-  # replicates of the same conditions.
+  # replicates of the same conditions; several confounding variables:
   treatment:
     observation: "cohort"
     reference:
@@ -99,16 +99,21 @@ contrasts:
         - "treat_rep1"
         - "treat_rep2"
         - "treat_rep3"
+    confounders:
+      - "sex"
+      - "replicate"
 
   # Second contrast: concise format; `genotype` column defines groups based on
-  # single values:
+  # single values; single confounding variable defined as single value as well:
   knockout:
     observation: "genotype"
     reference: "WT"
     alternative: "KO"
+    confounders: "batch"
 
   # Third contrast: general format; `sex` column identifies groups based on
-  # single values but group names differ from those values:
+  # single values but group names differ from those values; no confounding
+  # variables:
   sex:
     observation: "sex"
     reference:
@@ -119,7 +124,7 @@ contrasts:
       value: "m"
 
   # Fourth contrast: general format; `sample` column identifies groups based on
-  # regular expressions:
+  # regular expressions; no confounding variables:
   strain:
     observation: "sample"
     reference:

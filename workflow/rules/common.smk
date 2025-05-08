@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-07
+# Modified: 2025-05-08
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -102,17 +102,23 @@ from pathlib import Path
 # `workflow/schemas/config.schema.yaml`.
 validate(config, schema="../schemas/config.schema.yaml")
 
+# (Re-)validate the contrasts definition section of the configuration (to set
+# the corresponding default values).
+validate(config["contrasts"], schema="../schemas/contrasts.config.schema.yaml")
+
 # In the config we allow to define each contrast's reference and alternative
 # value(s) as a list of strings, alternatively (in the case of a single value
 # only), as a plain string value, or as a regular expression.
 # All these can be accompanied by an explicit name, or an implicit name can be
 # implied (for single values, the value itself, otherwise a generic name
 # referring to the contrast's property (*i.e.* `reference`/`alternative`).
-# This is a convenience to avoid user error for the common simple case while
-# still allowing the more complex scenario, again allowing a more compact
+# Also, single confounding factors can be specified as plain string values, or
+# as a list of such.
+# These are conveniences to avoid user error for the common simple cases while
+# still allowing the more complex scenarios, again allowing a more compact
 # config, while still supporting explicit definitions.
-# Here, the simple case is generalized to the more complex one to simplify the
-# downstream code by ensuring the values are lists of strings always.
+# Here, the simple cases are generalized to the more complex one to simplify
+# the downstream code by ensuring the values are lists of strings always.
 # For an extra level of certainty, a more strict schema is used to verify the
 # generalized contrasts config.
 
@@ -140,7 +146,7 @@ def _standardize_config(config_dict, schema_file, standardization_fun,
 def _standardize_contrast_values(contrasts_dict, standardize_value_fun,
                                   **kwargs):
   for contrast, values in contrasts_dict.items():
-    for key in ["reference", "alternative"]:
+    for key in [ "reference", "alternative", "confounders" ]:
       standardize_value_fun(values, key, contrast, **kwargs)
 
 # (Higher order) helper function to standardize the contrasts data if (and only
@@ -156,12 +162,17 @@ def _standardize_contrasts(contrasts_dict, schema_file, standardize_value_fun,
                       standardization_fun=_standardize_contrast_values,
                       standardize_value_fun=standardize_value_fun, **kwargs)
 
-# Helper function to expand single contrast value strings into single value
-# string lists re-using the values as names.
+# Helper function to expand single confounding factor strings into single value
+# string lists and single contrast value strings into single value string lists
+# re-using the values as names.
 # Additionally, if a contrast value list or regular expression (see below) is
 # unnamed, the value's key (`reference`/`alternative`) is used as name.
-def _expand_contrast_value(contrast_data, value_key, *args):
+def _expand_contrast(contrast_data, value_key, *args):
   value = contrast_data[value_key]
+  if value_key == "confounders":
+    if not isinstance(value, list):
+      contrast_data[value_key] = [ value ]
+    return
   if isinstance(value, str):
     contrast_data[value_key] = { "name": value, "values": [ value ] }
     return
@@ -178,8 +189,8 @@ def _expand_contrast_value(contrast_data, value_key, *args):
 # functions.
 _standardize_contrasts(contrasts_dict=config["contrasts"],
                        schema_file="../schemas/contrasts.expanded.schema.yaml",
-                       standardize_value_fun=_expand_contrast_value)
-del _expand_contrast_value
+                       standardize_value_fun=_expand_contrast)
+del _expand_contrast
 
 # The config schema allows to define each contrast's reference and alternative
 # value(s) by (named) value(s) (see above), or, alternatively, using a regular
@@ -242,8 +253,8 @@ del _standardize_contrast_values
 del _standardize_contrasts
 
 # The above validation ensures (amongst other things) that each contrast's
-# 'reference' and 'alternative' lists do not contain any duplicates within
-# themselves.
+# 'reference', 'alternative', and 'confounders' lists do not contain any
+# duplicates within themselves.
 # Since their order is irrelevant, `set` is a more appropriate type for these
 # values.
 # Since the config is meant to remain constant throughout the workflow anyway,
@@ -253,6 +264,7 @@ del _standardize_contrasts
 for contrast, contrast_data in config["contrasts"].items():
   for key in [ "reference", "alternative" ]:
     contrast_data[key]["values"] = frozenset(contrast_data[key]["values"])
+  contrast_data["confounders"] = frozenset(contrast_data["confounders"])
   if not contrast_data["reference"]["values"].isdisjoint(
       contrast_data["alternative"]["values"]):
     intersection = contrast_data["reference"]["values"].intersection(
@@ -354,14 +366,19 @@ del _stacked_barplot_params
 #########
 
 # Validate that the observation data (*i.e* cell metadata) loaded from the
-# input H5ad (see above) i) contain all identifiers specified in the config as
-# well as ii) all observations specified for any contrast to run scCODA on,
-# iii) has at least one occurrence of all of the corresponding `reference` and
-# `alternative` values for each contrast in the respective observation, iv)
-# contains identical values of all contrasts' `observation` for all `var`s
-# (*i.e.* cells) of any given sample (identified by the respective identifier),
-# and v) contains the reference cell type in the corresponding observation, if
-# specified.
+# input H5ad (see above):
+# 1. contain all identifiers specified in the config as well as
+# 2. all observations and confounding factors specified for any contrast to run
+#    scCODA on,
+# 3. has at least one occurrence of all of the corresponding `reference` and
+#    `alternative` values for each contrast in the respective observation,
+# 4. contain identical values of all contrasts' `observation` for all `var`s
+#    (*i.e.* cells) of any given sample (identified by the respective
+#    identifier),
+# 5. the same holds true for all confounding factors specified for any
+#    contrast, and
+# 6. contain the reference cell type in the corresponding observation, if
+#    specified.
 def _check_obs(h5ad_obs, identifiers, contrasts, reference_cell_types,
                input_h5ad):
   for identifier_name, identifier in identifiers.items():
@@ -376,6 +393,12 @@ def _check_obs(h5ad_obs, identifiers, contrasts, reference_cell_types,
       raise WorkflowError(f"Observation `{observation}` specified for contrast"
                          f" `{contrast}` does not exist in input H5ad file"
                          f" `{input_h5ad}`!""")
+    confounders = contrast_data["confounders"]
+    for confounder in confounders:
+      if not confounder in h5ad_obs.columns:
+        raise WorkflowError(f"Confounding factor `{confounder}` specified for"
+                           f" contrast `{contrast}` does not exists in input"
+                           f" H5ad file `{input_h5ad}`!")
     observation_values = frozenset(h5ad_obs[observation])
     for key in ["reference", "alternative"]:
       for value in contrast_data[key]["values"]:
@@ -384,17 +407,20 @@ def _check_obs(h5ad_obs, identifiers, contrasts, reference_cell_types,
                              f" contrast `{contrast}` does not exists in the"
                              f" corresponding observation `{observation}` in"
                              f" input H5ad file `{input_h5ad}`!")
-    sample2obs = h5ad_obs[list(set([sample_identifier, observation]))]
-    sample2obs = sample2obs.drop_duplicates()[sample_identifier]
-    sample2obs_counts = sample2obs.value_counts()
-    for sample, observation_count in sample2obs_counts.to_dict().items():
-      if observation_count > 1:
-        raise WorkflowError(f"Sample `{sample}` (specified via the identifier"
-                           f" `{sample_identifier}`) matches `var`s (*i.e.*"
-                            " cells) with different values for"
-                           f" `{observation}`, the observation specified for"
-                           f" contrast `{contrast}`, in input H5ad file"
-                           f" `{input_h5ad}`!")
+    for obs in { observation }.union(confounders):
+      sample2obs_counts = (h5ad_obs[list({ sample_identifier, obs })]
+                           .drop_duplicates()[sample_identifier]
+                           .value_counts()).to_dict()
+      for sample, obs_count in sample2obs_counts.items():
+        if obs_count > 1:
+          raise WorkflowError(f"Sample `{sample}` (specified via the"
+                             f" identifier `{sample_identifier}`) matches"
+                              " `var`s (*i.e.* cells) with different values"
+                             f" for `{obs}`, " + (
+                                 "the observation" if obs == observation
+                                 else "a confounding factor"
+                               ) + f" specified for contrast `{contrast}`, in"
+                             f" input H5ad file `{input_h5ad}`!")
   cell_type_identifier = identifiers["cell_type"]
   cell_types = frozenset(h5ad_obs[cell_type_identifier])
   for reference_cell_type in reference_cell_types:
