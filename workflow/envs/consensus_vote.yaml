@@ -48,6 +48,9 @@ dependencies:
   - ipykernel
   - notebook
 
+  # Required to handle colormap in config.
+  - matplotlib
+
   # Required to pretty-print config (nested dictionaries).
   - yaml
 
