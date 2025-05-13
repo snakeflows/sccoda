@@ -9,9 +9,9 @@
 # File:     workflow/envs/consensus_vote.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-05-08
+# Modified: 2025-05-13
 # License:  GNU All-Permissive License
-# Purpose:  Define conda environment consensus vote step of the scCODA
+# Purpose:  Define conda environment for consensus vote step of the scCODA
 #           Snakemake workflow.
 
 
