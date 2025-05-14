@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    workflow/envs/results_summary.yaml
+# Author:  Marcel Schilling <mschilling@ub.edu>
+# Created: 2025-05-14
+# License: GNU All-Permissive License
+# Purpose: Define conda environment for results summary step of the scCODA
+#          Snakemake workflow.
+
+
+###########
+# License #
+###########
+
+# Results summary conda environment for scCODA Snakemake workflow.
+# Copyright (C) 2025  Marcel Schilling
+#
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+############
+# Channels #
+############
+
+channels:
+  - conda-forge
+  - nodefaults
+
+
+############
+# Packages #
+############
+
+dependencies:
+
+  # Required to run Jupyter Notebook.
+  - python
+  - ipykernel
+  - notebook
+
+  # Required to handle colormap in config.
+  - matplotlib
+
+  # Required to pretty-print config (nested dictionaries).
+  - yaml
+
+  # Required to merge (tabular) credible effects data (faster than `pandas`).
+  # Use LTS version to ensure support of older CPUs.
+  - polars-lts-cpu
+
+  # Required to pretty-print `DataFrame`s.
+  - itables
+
+  # Required to plot data using the grammar of graphics.
+  - plotnine
+
+  # Required to plot data from `polars.DataFrame` with `plotnine` (see above).
+  - pyarrow

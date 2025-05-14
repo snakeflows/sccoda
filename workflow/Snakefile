@@ -9,7 +9,7 @@
 # File:     workflow/Snakefile
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-12
+# Modified: 2025-05-14
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Main Snakefile for the scCODA Snakemake workflow.
 
@@ -84,11 +84,14 @@ include: "rules/credible_effects_determination.smk"
 # Consensus vote.
 include: "rules/consensus_vote.smk"
 
+# Results summary.
+include: "rules/results_summary.smk"
+
 
 ###########
 # Targets #
 ###########
 
-# By default, generate all targets of the model inference step.
+# By default, generate all targets of the results summary step.
 rule all:
-  input: rules.consensus_vote_all.input
+  input: rules.results_summary_all.input
