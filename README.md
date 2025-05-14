@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-05-06)
+[#]: # (Modified: 2025-05-14)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document the scCODA Snakemake workflow.)
 
@@ -176,7 +176,7 @@ above regarding trusting the notebook][itables-troubleshooting-trust]:
 4. Execute the command by clicking on it.
 5. Confirm the warning by clicking on 'Trust'.
 
-Now all you tables should render fine in this particular (log) notebook.
+Now all your tables should render fine in this particular (log) notebook.
 
 Note: This is a security feature to prevent execution of malicious (JavaScript)
 code from a notebook you have downloaded from the internet.
