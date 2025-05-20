@@ -407,25 +407,20 @@ if not config["params"]["sccoda"]["reference_cell_types"].difference(
   )
 
 
-# The palette to use for the cell composition stacked barplot is provided in
-# the config as a string, representing the name of the corresponding matplotlib
-# colormap.
+# The palette to use for cell types is provided in the config as a string,
+# representing the name of the corresponding matplotlib colormap.
 # However, pertpy's `pertpy.tools.Sccoda.plot_stacked_barplot` function expects
 # a `ListedColormap` object, not just the name.
 # Thus, i) confirm that the specified palette name is valid and ii) if so,
 # substitute the palette name by the corresponding `ListedColormap`.
-_stacked_barplot_params = (
-  config["params"]["plot"]["cell_composition"]["stacked_barplot"]
-)
-if not (_stacked_barplot_params["palette"] in colormaps):
+_palettes = config["params"]["plot"]["palettes"]
+if not (_palettes["cell_type"] in colormaps):
   raise WorkflowError(
-    "Palette '" + _stacked_barplot_params["palette"] + "' specified to use for"
-    " cell composition stacked barplot is not a valid matplotlib` palette!\n"
+    "Palette '" + _palettes["cell_type"] + "' specified to use for cell types"
+   " is not a valid `matplotlib` palette!\n"
   )
-_stacked_barplot_params["palette"] = colormaps[
-  _stacked_barplot_params["palette"]
-]
-del _stacked_barplot_params
+_palettes["cell_type"] = colormaps[_palettes["cell_type"]]
+del _palettes
 
 
 #########

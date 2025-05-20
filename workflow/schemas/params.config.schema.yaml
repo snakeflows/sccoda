@@ -106,6 +106,13 @@ properties:
   plot:
     type: object
     properties:
+      palettes:
+        type: object
+        properties:
+          cell_type: { type: string, default: tab20 }
+          contrast: { type: string, default: BuPu }
+        default: { cell_type: tab20, contrast: BuPu }
+        additionalProperties: false
       cell_composition:
         type: object
         properties:
@@ -113,23 +120,22 @@ properties:
             type: object
             properties:
               feature_name: { type: string, default: samples }
-              palette: {type: string, default: tab20 }
-            default: { feature_name: samples, palette: tab20 }
+            default: { feature_name: samples }
           boxplots:
             type: object
             properties:
               y_scale: { type: string, default: log10 }
-              palette: { type: string, default: BuPu }
               add_dots: { type: boolean, default: True }
-            default: { y_scale: log10, palette: BuPu,  add_dots: True }
+            default: { y_scale: log10, add_dots: True }
         default:
-          stacked_barplot: { feature_name: samples, palette: tab20 }
-          boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
+          stacked_barplot: { feature_name: samples }
+          boxplots: { y_scale: log10, add_dots: True }
         additionalProperties: false
     default:
+      palettes: { cell_type: tab20, contrast: BuPu }
       cell_composition:
-        stacked_barplot: { feature_name: samples, palette: tab20 }
-        boxplots: { y_scale: log10, palette: BuPu,  add_dots: True }
+        stacked_barplot: { feature_name: samples }
+        boxplots: { y_scale: log10, add_dots: True }
     additionalProperties: false
 
   consensus_vote:
@@ -206,9 +212,10 @@ default:
 
   sccoda: { cell_types: all, reference_cell_types: all, est_fdr: 0.05 }
   plot:
+    palettes: { cell_type: tab20, contrast: BuPu }
     cell_composition:
-      stacked_barplot: { feature_name: samples, palette: tab20 }
-      boxplots: { y_scale: log10, palette: BuPu, add_dots: True }
+      stacked_barplot: { feature_name: samples }
+      boxplots: { y_scale: log10, add_dots: True }
   consensus_vote: { credibility_fraction_exclusive_min: 0.5 }
   file_formats:
     h5ad: { read: { backed: r }, write: { compression: gzip } }

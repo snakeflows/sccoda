@@ -188,6 +188,15 @@ contrasts:
 #  # Parameters affecting plots created by the workflow.
 #  plot:
 
+#    # Parameters affecting color palettes used across plots of the workflow.
+#    palettes:
+
+#      # Name of matplotlib color map to use when coloring by cell type.
+#      cell_type: "tab20"
+
+#      # Name of matplotlib color map to use when coloring by contrast.
+#      contrast: "BuPu"
+
 #    # Parameters affecting plots created by the cell composition summary
 #    # step of the workflow.
 #    cell_composition:
@@ -205,7 +214,9 @@ contrasts:
 #      # for available choices.
 #      stacked_barplot:
 #        feature_name: "sample"
-#        palette: "tab20"
+#
+#      # Additionally, the `palette` parameter defaults to the palette set in
+#      # `params:plot:palettes:cell_type`.
 
 #      # Cell composition boxplot params.
 #      # See https://pertpy.readthedocs.io/en/stable/api/tools/pertpy.tools.Sccoda.html#pertpy.tools.Sccoda.plot_boxplots
@@ -213,8 +224,10 @@ contrasts:
 #      # default values for parameters not listed below).
 #      boxplots:
 #        y_scale: "log10"
-#        palette: "BuPu"
 #        add_dots: True
+#
+#      # Additionally, the `palette` parameter defaults to the palette set in
+#      # `params:plot:palettes:contrast`.
 
 #  # Parameters affecting how the workflow derives the consensus vote across
 #  # several runs of scCODA with difference reference cell types.
