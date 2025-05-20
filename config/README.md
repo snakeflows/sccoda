@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-05-08)
+[#]: # (Modified: 2025-05-20)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -420,7 +420,7 @@ strategies:
 
 1. `automatic`: Lets scCODA pick the (single) 'best' reference type (see [the
    corresponding documentation][pertpy-sccoda-prepare] for details).
-2. `all`: Runs scCODA with every celltype in the dataset as reference
+2. `all`: Runs scCODA with every cell type in the dataset as reference
    individually and applies the consensus vote strategy (see [the corresponding
    documentation][pertpy-sccoda-multiple-references] for details).
 

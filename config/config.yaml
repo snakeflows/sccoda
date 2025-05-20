@@ -162,7 +162,7 @@ contrasts:
 #    # `automatic` lets scCODA pick the (single) 'best' reference type (see
 #    # https://pertpy.readthedocs.io/en/latest/api/tools/pertpy.tools.Sccoda.html#prepare
 #    # for details).
-#    #  `all` runs scCODA with every celltype in the dataset as reference
+#    #  `all` runs scCODA with every cell type in the dataset as reference
 #    # individually and applies the consensus vote strategy (see
 #    # https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
 #    # for details).
