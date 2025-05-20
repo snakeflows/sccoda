@@ -116,7 +116,7 @@ of) the `AnnData` object provided by the input H5ad file (see
 Observation name based on which to assign the cells to samples.
 
 Relevant quotes from the corresponding [pertpy][pertpy]
-[documentation][pertpy-sccoda]:
+[documentation][pertpy-sccoda-dataset]:
 <!--
 SPDX-SnippetBegin
 SPDX-License-Identifier: Apache-2.0
@@ -775,7 +775,7 @@ params:
 [snakemake-modules]: https://snakemake.readthedocs.io/en/stable/snakefiles/modularization.html#modules "Snakemake modules documentation"
 [yaml-spec]: https://yaml.org/spec/ "YAML specification"
 [pertpy]: https://pertpy.readthedocs.io "Pertpy home page"
-[pertpy-sccoda]: https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda.html "Pertpy scCODA tutorial"
+[pertpy-sccoda-dataset]: https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda.html#dataset "Dataset section of pertpy scCODA tutorial"
 [python-howto-regex]: https://docs.python.org/3/howto/regex.html "Python regular expression HOWTO"
 [pertpy-sccoda-setup-and-inference]: https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda.html#model-setup-and-inference "Pertpy scCODA model setup and inference tutorial"
 [pertpy-sccoda-multiple-references]: https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection "Pertpy scCODA multplice references tutorial"

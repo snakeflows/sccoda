@@ -57,7 +57,7 @@ identifiers:
 
   # Observation name based on which to assign the cells to samples.
   # Relevant quotes from the corresponding pertpy documentation
-  # (https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html):
+  # (https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda.html#dataset):
 # SPDX-SnippetBegin
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-SnippetCopyrightText: 2023 Johannes Ostner <johannes.ostner@online.de>
