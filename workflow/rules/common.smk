@@ -411,7 +411,7 @@ if not config["params"]["sccoda"]["reference_cell_types"].difference(
 # the config as a string, representing the name of the corresponding matplotlib
 # colormap.
 # However, pertpy's `pertpy.tools.Sccoda.plot_stacked_barplot` function expects
-# `ListedColormap` object, not just the name.
+# a `ListedColormap` object, not just the name.
 # Thus, i) confirm that the specified palette name is valid and ii) if so,
 # substitute the palette name by the corresponding `ListedColormap`.
 _stacked_barplot_params = (
