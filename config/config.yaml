@@ -161,24 +161,24 @@ contrasts:
 #    cell_types: "all"
 
 #    # Reference cell type(s) (assumed not to change across conditions).
-#    # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#model-setup-and-inference
+#    # See https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda.html#model-setup-and-inference
 #    # for an explanation and links to additional information.
 #    # Multiple values can be specified as a list.
 #    # In that case, scCODA will be run using each of them one at a time and a
 #    # consensus vote will be applied.
-#    # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
+#    # See https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
 #    # for more information.
 #    # `automatic` lets scCODA pick the (single) 'best' reference type (see
-#    # https://pertpy.readthedocs.io/en/latest/api/tools/pertpy.tools.Sccoda.html#prepare
+#    # https://pertpy.readthedocs.io/en/stable/api/tools/pertpy.tools.Sccoda.html#pertpy.tools.Sccoda.prepare
 #    # for details).
 #    # `all` runs scCODA with every cell type to test for changes (see above)
 #    # as reference individually and applies the consensus vote strategy (see
-#    # https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
+#    # https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
 #    # for details).
 #    reference_cell_types: "all"
 
 #    # Desired false discovery rate (FDR).
-#    # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda.html#adjusting-the-false-discovery-rate
+#    # See https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda.html#adjusting-the-false-discovery-rate
 #    # for an explanation and recommendations.
 #    # This workflow supports providing a list of several desired FDR values.
 #    # In that case, credible effects are determined for each of the provided
@@ -193,7 +193,7 @@ contrasts:
 #    cell_composition:
 
 #      # Cell composition stacked barplot params.
-#      # See https://pertpy.readthedocs.io/en/latest/api/tools/pertpy.tools.Sccoda.html#plot-stacked-barplot
+#      # See https://pertpy.readthedocs.io/en/stable/api/tools/pertpy.tools.Sccoda.html#pertpy.tools.Sccoda.plot_stacked_barplot
 #      # for all supported parameters and their documentation (including
 #      # default values for parameters not listed below).
 #      # Note: `pertpy.tools.Sccoda.plot_stacked_barplot`'s `palette` parameter
@@ -208,7 +208,7 @@ contrasts:
 #        palette: "tab20"
 
 #      # Cell composition boxplot params.
-#      # See https://pertpy.readthedocs.io/en/latest/api/tools/pertpy.tools.Sccoda.html#plot-boxplots
+#      # See https://pertpy.readthedocs.io/en/stable/api/tools/pertpy.tools.Sccoda.html#pertpy.tools.Sccoda.plot_boxplots
 #      # for all supported parameters and their documentation (including
 #      # default values for parameters not listed below).
 #      boxplots:
@@ -218,7 +218,7 @@ contrasts:
 
 #  # Parameters affecting how the workflow derives the consensus vote across
 #  # several runs of scCODA with difference reference cell types.
-#  # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
+#  # See https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
 #  # for more information.
 #  consensus_vote:
 
