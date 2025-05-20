@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-08
+# Modified: 2025-05-20
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -159,7 +159,7 @@ contrasts:
 #    # consensus vote will be applied.
 #    # See https://pertpy.readthedocs.io/en/latest/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
 #    # for more information.
-#    # `all` lets scCODA pick the (single) 'best' reference type (see
+#    # `automatic` lets scCODA pick the (single) 'best' reference type (see
 #    # https://pertpy.readthedocs.io/en/latest/api/tools/pertpy.tools.Sccoda.html#prepare
 #    # for details).
 #    #  `all` runs scCODA with every celltype in the dataset as reference
