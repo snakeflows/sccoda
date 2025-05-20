@@ -8,7 +8,7 @@
 # File:     workflow/schemas/params.standardized.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-05-08
+# Modified: 2025-05-20
 # License:  GNU All-Permissive License
 # Purpose:  Define valid parameter configs after standardizing for the scCODA
 #           Snakemake workflow.
@@ -54,16 +54,22 @@ description: >-
 # Validation keywords #
 #######################
 
-# In the config we allow to define a single reference cell type as a string but
-# also to specify several in a list to trigger a consensus vote approach.
-# Similarly, the desired false discovery rate can be specified as a single
-# numeric value or as a list of several values to get results for
-# independently.
+# In the config we allow to define a list of (at least two) cell types (in
+# order) to test or to indicate to consider all cell types in the provided
+# dataset (ordered alphabetically) via the special (string) value 'all'.
+# Similarly, a single reference cell type can be specified as a string or
+# several can be specified in a (non-empty) list to trigger a consensus vote
+# approach.
+# Also, a confounding factor can be specified as a string value or a list of
+# (zero or more) string values.
+# Finally, the desired false discovery rate might be a single numeric value
+# (greater than zero and smaller or equal to one) or a list of several such
+# values to get results for independently.
 # These are conveniences to avoid user error for the common simple cases while
 # still allowing the more complex scenarios.
 # Here, we expand (*i.e.* further constrain) the schema defined in
 # `workflow/schemas/params.config.schema.yaml` for further validation after
-# standardization (by expanding single values to single value lists).
+# standardization (by expanding single values to (single value) lists).
 # See `workflow/rules/common.smk` for details.
 
 type: object
@@ -73,6 +79,8 @@ allOf:
   - properties:
       sccoda:
         properties:
+          cell_types:
+            $ref: "common.schema.yaml#/$defs/multielement_stringset"
           reference_cell_types:
             $ref: "common.schema.yaml#/$defs/nonempty_stringset"
           est_fdr:

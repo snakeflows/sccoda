@@ -9,7 +9,7 @@
 # File:     workflow/envs/global.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-04-24
+# Modified: 2025-05-20
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment to be in injected into the Python
 #           environment running Snakemake itself for the scCODA Snakemake
@@ -51,3 +51,6 @@ dependencies:
 
   # Required to query colormap specification by name.
   - matplotlib
+
+  # Required to store cell type lists as ordered sets.
+  - ordered-set

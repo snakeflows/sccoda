@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-08
+# Modified: 2025-05-20
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -82,6 +82,9 @@ from anndata.io import read_elem
 
 # Enable regular expression matching.
 from re import compile as as_regex
+
+# Enable storing cell types to test as set while preserving the order.
+from ordered_set import OrderedSet
 
 # Enable colormap specification by name.
 from matplotlib import colormaps
@@ -294,13 +297,21 @@ if not "params" in config:
   config["params"] = dict()
 validate(config["params"], schema="../schemas/params.config.schema.yaml")
 
-# In the config we allow to define a single reference cell type as a string but
-# also to specify several in a list to trigger a consensus vote approach.
-# This is a convenience to avoid user error for the common simple case while
-# still allowing the more complex scenario.
-# Here, the simple case is generalized to the more complex one to simplify the
-# downstream code by ensuring the refernce cell types are defined as list of
-# strings always.
+# In the config we allow to define a list of (at least two) cell types (in
+# order) to test or to indicate to consider all cell types in the provided
+# dataset (ordered alphabetically) via the special (string) value 'all'.
+# Similarly, a single reference cell type can be specified as a string or
+# several can be specified in a (non-empty) list to trigger a consensus vote
+# approach.
+# Finally, the desired false discovery rate (FDR) might be a single numeric
+# value (greater than zero and smaller or equal to one) or a list of several
+# such values to get results for independently.
+# These are conveniences to avoid user error for the common simple cases while
+# still allowing the more complex scenarios.
+# Here, the simple cases are generalized to the more complex one to simplify
+# the downstream code by ensuring the (reference) cell types are defined as
+# list of strings and the desired FDR values as a list of numeric values
+# always.
 # For an extra level of certainty, a more strict schema is used to verify the
 # generalized contrasts config.
 
@@ -312,22 +323,29 @@ validate(config["params"], schema="../schemas/params.config.schema.yaml")
 def _standardize_params(params_data, h5ad_obs, cell_type_identifier,
                         input_h5ad):
   sccoda_params = params_data["sccoda"]
+  cell_types = sccoda_params["cell_types"]
   reference_cell_types = sccoda_params["reference_cell_types"]
   est_fdr = sccoda_params["est_fdr"]
   if not isinstance(est_fdr, list):
     sccoda_params["est_fdr"] = [ est_fdr ]
+  if isinstance(cell_types, str):
+    assert cell_types == "all"
+    if not cell_type_identifier in h5ad_obs.columns:
+      raise WorkflowError(f"Identifier `{cell_type_identifier}` (specified as"
+                           " `cell_type` identifier) does not exist in input"
+                          f" H5ad file `{input_h5ad}`!""")
+    h5ad_cell_types = set(h5ad_obs[cell_type_identifier])
+    if len(h5ad_cell_types) < 2:
+      raise WorkflowError("Less than two cell types (identified by observation"
+                        f" `{cell_type_identifier}`) found in input H5ad file"
+                        f" `{input_h5ad}`!""")
+    sccoda_params["cell_types"] = sorted(list(h5ad_cell_types))
   if not isinstance(reference_cell_types, str):
     return
   if reference_cell_types != "all":
     sccoda_params["reference_cell_types"] = [ reference_cell_types ]
     return
-  if not cell_type_identifier in h5ad_obs.columns:
-    raise WorkflowError(f"Identifier `{cell_type_identifier}` (specified as"
-                         " `cell_type` identifier) does not exist in input"
-                        f" H5ad file `{input_h5ad}`!""")
-  h5ad_cell_types = set(h5ad_obs[cell_type_identifier])
-  sccoda_params["reference_cell_types"] = list(h5ad_cell_types)
-
+  sccoda_params["reference_cell_types"] = cell_types
 
 # Apply (and verify) params data standardization as per the above helper
 # function.
@@ -339,6 +357,55 @@ _standardize_config(config_dict=config["params"],
                     input_h5ad=config["input"]["annotated_scrnaseq_data"])
 del _standardize_params
 del _standardize_config
+
+# The above validation ensures (amongst other things) that the list of cell
+# types to consider contains at least two elements and that neither it nor the
+# list of cell types to use as reference cell types for scCODA contain any
+# duplicates.
+# However, it does not guarantee that the latter is a subset of the former,
+# which is a requirement of scCODA.
+# Thus, we check this separately now.
+# While we are at it, we also adjust the config entries' type to clearly
+# reflect the above invariants:
+# For the reference cell types, the order is irrelevant.
+# Thus, `set` appears to be an appropriate type.
+# Since the config is meant to remain constant throughout the workflow anyway,
+# `frozenset`s appears to be even more appropriate.
+# For the list of cell types to consider for scCODA at all, we want to preserve
+# the order to allow the user to configure the order of appearance of cell
+# types in output tables and plots.
+# Thus, ideally, we'd use a sorted version of `frozenset`, but that does not
+# seem to exist in Python.
+# Instead we use the (mutable) `OrderedSet` type provided by `ordered_set`.
+# Those casts also enable to perform the subset check between the `cell_types`
+# and `reference_cell_types` definitions in a readable way.
+# Note: In addition to the cell types to test, we make sure that the special
+# value `automatic` remains a valid reference cell type.
+config["params"]["sccoda"]["cell_types"] = OrderedSet(
+  config["params"]["sccoda"]["cell_types"]
+)
+config["params"]["sccoda"]["reference_cell_types"] = frozenset(
+  config["params"]["sccoda"]["reference_cell_types"]
+)
+if not config["params"]["sccoda"]["reference_cell_types"].difference(
+         { "automatic" }).issubset(config["params"]["sccoda"]["cell_types"]):
+  difference = config["params"]["sccoda"]["reference_cell_types"].difference(
+    { "automatic" }.union(config["params"]["sccoda"]["cell_types"])
+  )
+  multi_difference = len(difference) > 1
+  # Cast single value string set to simple string to improve readability of
+  # error message definition (below).
+  if not multi_difference:
+    difference = list(difference)[0]
+  raise WorkflowError(
+    "Untested reference cell type" + ("s" if multi_difference else "") + "!\n"
+    "The following cell type" + ("s" if multi_difference else "") + " declared"
+   " as reference cell type" + ("s are" if multi_difference else " is") +
+   " missing from the set of cell types to test:" +
+     ( ("\n - `" + "`\n - `".join(difference) + "`")
+         if multi_difference else f" `{difference}`" )
+  )
+
 
 # The palette to use for the cell composition stacked barplot is provided in
 # the config as a string, representing the name of the corresponding matplotlib
@@ -377,10 +444,9 @@ del _stacked_barplot_params
 #    identifier),
 # 5. the same holds true for all confounding factors specified for any
 #    contrast, and
-# 6. contain the reference cell type in the corresponding observation, if
-#    specified.
-def _check_obs(h5ad_obs, identifiers, contrasts, reference_cell_types,
-               input_h5ad):
+# 6. contain the cell types to test (and thus the reference cell types [see
+#    above]) in the corresponding observation, if specified.
+def _check_obs(h5ad_obs, identifiers, contrasts, cell_types, input_h5ad):
   for identifier_name, identifier in identifiers.items():
     if not identifier in h5ad_obs.columns:
       raise WorkflowError(f"Identifier `{identifier}` (specified as"
@@ -422,20 +488,26 @@ def _check_obs(h5ad_obs, identifiers, contrasts, reference_cell_types,
                                ) + f" specified for contrast `{contrast}`, in"
                              f" input H5ad file `{input_h5ad}`!")
   cell_type_identifier = identifiers["cell_type"]
-  cell_types = frozenset(h5ad_obs[cell_type_identifier])
-  for reference_cell_type in reference_cell_types:
-    if reference_cell_type == "automatic": break
-    if not reference_cell_type in cell_types:
-      raise WorkflowError(f"Value `{reference_cell_type}` specified as"
-                          " reference cell type does not exist in"
-                         f" `{cell_type_identifier}` observation (specified as"
-                          " `cell_type` identifier) ininput H5ad file"
-                         f" `{input_h5ad}`!")
+  h5ad_cell_types = frozenset(h5ad_obs[cell_type_identifier])
+  if not cell_types.issubset(h5ad_cell_types):
+    difference = cell_types.difference(h5ad_cell_types)
+    multi_difference = len(difference) > 1
+    # Cast single value string set to simple string to improve readability of
+    # error message definition (below).
+    if not multi_difference:
+      difference = list(difference)[0]
+    raise WorkflowError(
+      "Invalid cell type" + ("s" if multi_difference else "") + " to test!\n"
+      "The following cell type" + ("s" if multi_difference else "") + " to"
+     " be tested do" + ("" if multi_difference else " es") + " not exist in"
+    f" `{cell_type_identifier}` observation (specified as `cell_type`"
+    f" identifier) in input H5ad file `{input_h5ad}`:" +
+       ( ("\n - `" + "`\n - `".join(difference) + "`")
+         if multi_difference else f" `{difference}`" )
+    )
 _check_obs(h5ad_obs=_OBSERVATIONS, identifiers=config["identifiers"],
            contrasts=config["contrasts"],
-           reference_cell_types=config["params"]["sccoda"][
-             "reference_cell_types"
-           ],
+           cell_types=config["params"]["sccoda"]["cell_types"],
            input_h5ad=config["input"]["annotated_scrnaseq_data"])
 del _check_obs
 del _OBSERVATIONS

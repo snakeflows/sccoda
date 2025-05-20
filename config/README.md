@@ -400,6 +400,28 @@ The `params:sccoda` subsection allows to specify optional parameters that
 how scCODA is run by the workflow.
 
 
+#### Cell types parameter
+
+Cell types to test for changes.
+The order in which the cell types are specified determines their sort order
+throughout the output files/tables/plots.
+Must be a list with at least two values as at least one of the cell types has
+to serve as reference (see [below](#reference-cell-type-s-parameter)).
+Alternatively, the special value `all` considers all cell types in the dataset
+(in alphabetical order).
+
+
+##### Default value
+
+This is the default cell types parameter used by the workflow:
+
+```yaml
+params:
+  sccoda:
+    cell_types: "all"
+```
+
+
 #### Reference cell type(s) parameter
 
 The comparison of cell type abundances across conditions performed by scCODA
@@ -420,8 +442,9 @@ strategies:
 
 1. `automatic`: Lets scCODA pick the (single) 'best' reference type (see [the
    corresponding documentation][pertpy-sccoda-prepare] for details).
-2. `all`: Runs scCODA with every cell type in the dataset as reference
-   individually and applies the consensus vote strategy (see [the corresponding
+2. `all`: Runs scCODA with every cell type to test (see
+   [above](#cell-types-parameter)) as reference individually and applies the
+   consensus vote strategy (see [the corresponding
    documentation][pertpy-sccoda-multiple-references] for details).
 
 Therefore, having a cell type called 'automatic' or 'all' is not supported by
