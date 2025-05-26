@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-20
+# Modified: 2025-05-26
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -88,6 +88,12 @@ from ordered_set import OrderedSet
 
 # Enable colormap specification by name.
 from matplotlib import colormaps
+
+# Enable representing palette colors as strings.
+from matplotlib.colors import to_hex as color_to_hex
+
+# Enable verifying the validy of (user definded) colors.
+from matplotlib.colors import is_color_like as is_valid_color
 
 # Enable regular expression escaping for wildcard constraints construction.
 from re import escape
@@ -326,20 +332,36 @@ def _standardize_params(params_data, h5ad_obs, cell_type_identifier,
   cell_types = sccoda_params["cell_types"]
   reference_cell_types = sccoda_params["reference_cell_types"]
   est_fdr = sccoda_params["est_fdr"]
-  if not isinstance(est_fdr, list):
-    sccoda_params["est_fdr"] = [ est_fdr ]
-  if isinstance(cell_types, str):
-    assert cell_types == "all"
+  palettes = params_data["plot"]["palettes"]
+  if isinstance(palettes["cell_type"], str) or isinstance(cell_types, str):
     if not cell_type_identifier in h5ad_obs.columns:
       raise WorkflowError(f"Identifier `{cell_type_identifier}` (specified as"
                            " `cell_type` identifier) does not exist in input"
                           f" H5ad file `{input_h5ad}`!""")
     h5ad_cell_types = set(h5ad_obs[cell_type_identifier])
+  if not isinstance(est_fdr, list):
+    sccoda_params["est_fdr"] = [ est_fdr ]
+  if isinstance(cell_types, str):
+    assert cell_types == "all"
     if len(h5ad_cell_types) < 2:
       raise WorkflowError("Less than two cell types (identified by observation"
                         f" `{cell_type_identifier}`) found in input H5ad file"
                         f" `{input_h5ad}`!""")
     sccoda_params["cell_types"] = sorted(list(h5ad_cell_types))
+  if isinstance(palettes["cell_type"], str):
+    palette = palettes["cell_type"]
+    if not (palette in colormaps):
+      raise WorkflowError(
+        "Palette '" + palette + "' specified to use for cell types is not a"
+       " valid `matplotlib` palette!\n"
+      )
+    palette = colormaps[palette]
+    cell_types = sccoda_params["cell_types"]
+    palette = dict(zip(cell_types,
+                       map(color_to_hex,
+                           palette([ i % palette.N
+                                     for i in range(len(cell_types)) ]))))
+    palettes["cell_type"] = palette
   if not isinstance(reference_cell_types, str):
     return
   if reference_cell_types != "all":
@@ -364,7 +386,11 @@ del _standardize_config
 # duplicates.
 # However, it does not guarantee that the latter is a subset of the former,
 # which is a requirement of scCODA.
-# Thus, we check this separately now.
+# Similarly, it ensures that the cell type color palette is a named list
+# (implemented as a `dict`) of strings, but not that the names (i.e. keys) are
+# exactly covering all valid cell type names and the strings (i.e. values) are
+# valid color specifications.
+# Thus, we check these separately now.
 # While we are at it, we also adjust the config entries' type to clearly
 # reflect the above invariants:
 # For the reference cell types, the order is irrelevant.
@@ -405,22 +431,74 @@ if not config["params"]["sccoda"]["reference_cell_types"].difference(
      ( ("\n - `" + "`\n - `".join(difference) + "`")
          if multi_difference else f" `{difference}`" )
   )
-
-
-# The palette to use for cell types is provided in the config as a string,
-# representing the name of the corresponding matplotlib colormap.
-# However, pertpy's `pertpy.tools.Sccoda.plot_stacked_barplot` function expects
-# a `ListedColormap` object, not just the name.
-# Thus, i) confirm that the specified palette name is valid and ii) if so,
-# substitute the palette name by the corresponding `ListedColormap`.
-_palettes = config["params"]["plot"]["palettes"]
-if not (_palettes["cell_type"] in colormaps):
+_palette_cell_types = frozenset(
+  config["params"]["plot"]["palettes"]["cell_type"].keys()
+)
+_cell_types = config["params"]["sccoda"]["cell_types"]
+if _palette_cell_types != _cell_types:
+  if not _palette_cell_types.issubset(_cell_types):
+    difference = _palette_cell_types.difference(_cell_types)
+    multi_difference = len(difference) > 1
+    # Cast single value string set to simple string to improve readability of
+    # error message definition (below).
+    if not multi_difference:
+      difference = list(difference)[0]
+    raise WorkflowError(
+      "Invalid cell type" + ("s" if multi_difference else "") + " in"
+     " palette!\n"
+      "The following cell type" + ("s" if multi_difference else "") + " got a"
+     " color assigned in the corresponding palette but " +
+      ( "are" if multi_difference else "is" ) + " missing from the list of"
+     " cell types to consider:" +
+      ( ("\n - `" + "`\n - `".join(difference) + "`")
+         if multi_difference else f" `{difference}`" )
+    )
+  # implicit: `if (not _cell_types.issubset(_palette_cell_types):`
+  difference = _cell_types.difference(_palette_cell_types)
+  multi_difference = len(difference) > 1
+  # Cast single value string set to simple string to improve readability of
+  # error message definition (below).
+  if not multi_difference:
+    difference = list(difference)[0]
   raise WorkflowError(
-    "Palette '" + _palettes["cell_type"] + "' specified to use for cell types"
-   " is not a valid `matplotlib` palette!\n"
+    "Cell type" + ("s" if multi_difference else "") + " missing from"
+   " palette!\n"
+    "The following cell type" + ("s" if multi_difference else "") + " to"
+   " consider got no color assigned in the corresponding palette:" +
+    ( ("\n - `" + "`\n - `".join(difference) + "`")
+       if multi_difference else f" `{difference}`" )
   )
-_palettes["cell_type"] = colormaps[_palettes["cell_type"]]
-del _palettes
+del _palette_cell_types, _cell_types
+_invalid_colors = frozenset({
+  color for color in config["params"]["plot"]["palettes"]["cell_type"].values()
+  if not is_valid_color(color)
+})
+if len(_invalid_colors) > 0:
+  reverse_palette = {
+    color: cell_type
+    for cell_type, color
+      in config["params"]["plot"]["palettes"]["cell_type"].items()
+    if color in _invalid_colors
+  }
+  multi_invalid_colors = len(_invalid_colors) > 1
+  # Cast single value string set to simple string to improve readability of
+  # error message definition (below).
+  if not multi_invalid_colors:
+    _invalid_colors = list(_invalid_colors)[0]
+  raise WorkflowError(
+    "Invalid (cell type) colors!\n"
+    "The following color" + ("s" if multi_invalid_colors else "") + " assigned"
+   " to the following cell type" + ("s" if multi_invalid_colors else "") +
+   " in the corresponding palette " +
+    ("are" if multi_invalid_colors else "is") + " not" +
+    ("" if multi_invalid_colors else " a") + " valid color name" +
+    ("s" if multi_invalid_colors else "") + ":" +
+    ( ("\n - " + "\n - ".join([ f"`{color}` (`{reverse_palette[color]}`)"
+                                 for color in _invalid_colors ]) + "`")
+       if multi_invalid_colors
+       else f" `{_invalid_colors}` (`{reverse_palette[_invalid_colors]}`)" )
+  )
+del _invalid_colors
 
 
 #########

@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-20
+# Modified: 2025-05-26
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -191,7 +191,8 @@ contrasts:
 #    # Parameters affecting color palettes used across plots of the workflow.
 #    palettes:
 
-#      # Name of matplotlib color map to use when coloring by cell type.
+#      # Name of matplotlib color map or cell type to color mapping to use when
+#      # coloring by cell type.
 #      cell_type: "tab20"
 
 #      # Name of matplotlib color map to use when coloring by contrast.

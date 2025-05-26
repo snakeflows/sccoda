@@ -9,7 +9,7 @@
 # File:     workflow/schemas/params.config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-05-20
+# Modified: 2025-05-26
 # License:  GNU All-Permissive License
 # Purpose:  Define valid parameter configs for the scCODA Snakemake workflow.
 
@@ -58,9 +58,11 @@ description: >-
 # approach.
 # Also, a confounding factor can be specified as a string value or a list of
 # (zero or more) string values.
-# Finally, the desired false discovery rate might be a single numeric value
-# (greater than zero and smaller or equal to one) or a list of several such
-# values to get results for independently.
+# Additionally, the desired false discovery rate might be a single numeric
+# value (greater than zero and smaller or equal to one) or a list of several
+# such values to get results for independently.
+# Finally, the cell type color palette can be specified by name (as a string)
+# or values (mapping each cell type to a string).
 # These are conveniences to avoid user error for the common simple cases while
 # still allowing the more complex scenarios.
 # Here, we define these options as sub-schemas to increase readability and
@@ -83,6 +85,11 @@ $defs:
     items: { $ref: "#/$defs/valid_fdr" }
     minItems: 1
     uniqueItems: true
+  named_list_of_strings:
+    type: object
+    additionalProperties: { type: string }
+  string_or_named_list_of_such:
+    oneOf: [ type: string, $ref: "#/$defs/named_list_of_strings" ]
   valid_fdr_or_list_of_such:
     oneOf: [ $ref: "#/$defs/valid_fdr", $ref: "#/$defs/list_of_valid_fdrs" ]
 
@@ -109,7 +116,9 @@ properties:
       palettes:
         type: object
         properties:
-          cell_type: { type: string, default: tab20 }
+          cell_type:
+            $ref: "#/$defs/string_or_named_list_of_such"
+            default: tab20
           contrast: { type: string, default: BuPu }
         default: { cell_type: tab20, contrast: BuPu }
         additionalProperties: false

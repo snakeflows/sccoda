@@ -507,12 +507,10 @@ affecting color palettes used across plots of the workflow.
 The `params:plot:palettes:cell_type` susbscetion allows to specify the color
 palette used across plots of the workflow when coloring by cell type.
 
-Note:
-[`pertpy.tools.Sccoda.plot_stacked_barplot`][pertpy-sccoda-stacked-barplot]'s
-`palette` parameter requires to specify the palette as a
-[`matplotlib.colors.ListedColormap`][matplotlib-listedcolormap].
-Instead, this workflow allows to simply specify the name of the
-corresponding [Matplotlib][matplotlib] palette.
+It can either have one entry for each cell type to test (see
+[above](#cell-types-parameter)), mapping that cell type to a valid color
+specification (*e.g.* a color name, or a hex code), or simply a single string
+value specifying the name of a [Matplotlib][matplotlib] palette to use.
 See [the corresponding documentation][matplotlib-qualitative-colormaps]
 for available choices.
 

@@ -6,12 +6,13 @@
 # About #
 #########
 
-# File:    workflow/envs/results_summary.yaml
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-05-14
-# License: GNU All-Permissive License
-# Purpose: Define conda environment for results summary step of the scCODA
-#          Snakemake workflow.
+# File:     workflow/envs/results_summary.yaml
+# Author:   Marcel Schilling <mschilling@ub.edu>
+# Created:  2025-05-14
+# Modified: 2025-05-26
+# License:  GNU All-Permissive License
+# Purpose:  Define conda environment for results summary step of the scCODA
+#           Snakemake workflow.
 
 
 ###########
@@ -46,9 +47,6 @@ dependencies:
   - python
   - ipykernel
   - notebook
-
-  # Required to handle colormap in config.
-  - matplotlib
 
   # Required to pretty-print config (nested dictionaries).
   - yaml

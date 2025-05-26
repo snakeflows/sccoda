@@ -9,7 +9,7 @@
 # File:     workflow/envs/consensus_vote.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-05-13
+# Modified: 2025-05-26
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment for consensus vote step of the scCODA
 #           Snakemake workflow.
@@ -47,9 +47,6 @@ dependencies:
   - python
   - ipykernel
   - notebook
-
-  # Required to handle colormap in config.
-  - matplotlib
 
   # Required to pretty-print config (nested dictionaries).
   - yaml
