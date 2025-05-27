@@ -9,7 +9,7 @@
 # File:     workflow/envs/model_inference.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-23
-# Modified: 2025-05-08
+# Modified: 2025-05-27
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment for model inference step of the scCODA
 #           Snakemake workflow.
@@ -62,10 +62,4 @@ dependencies:
   # Notes:
   #  * scCODA is not maintained anymore.
   #  * pertpy is the official successor.
-  #  * pertpy is not (yet) on conda (see
-  #     https://github.com/conda-forge/staged-recipes/pull/29655).
-  #  * conda can install packages (in this case pertpy) directly from Pypi via
-  #    `pip`:
-  - pip
-  - pip:
-    - pertpy
+  - pertpy

@@ -9,7 +9,7 @@
 # File:     workflow/envs/credible_effects_determination.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-05-06
-# Modified: 2025-05-08
+# Modified: 2025-05-27
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment for credible effects determination step of
 #           the scCODA Snakemake workflow.
@@ -62,13 +62,7 @@ dependencies:
   # Notes:
   #  * scCODA is not maintained anymore.
   #  * pertpy is the official successor.
-  #  * pertpy is not (yet) on conda (see
-  #     https://github.com/conda-forge/staged-recipes/pull/29655).
-  #  * conda can install packages (in this case pertpy) directly from Pypi via
-  #    `pip`:
-  - pip
-  - pip:
-    - pertpy
+  - pertpy
 
   # Required to write (tabular) credible effects data to output TSV file
   # (alternative to `pandas`, used here for consistency with consensus vote
