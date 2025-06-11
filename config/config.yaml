@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-05-26
+# Modified: 2025-06-11
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -235,6 +235,13 @@ contrasts:
 #  # See https://pertpy.readthedocs.io/en/stable/tutorials/notebooks/sccoda_extended.html#using-all-cell-types-as-reference-alternatively-to-reference-selection
 #  # for more information.
 #  consensus_vote:
+
+#    # Maximum number of times a cell type is allowed to show a credible effect
+#    # (across all runs of scCODA using different cell type as the reference
+#    # cell type) before the results of running scCODA using that particular
+#    # cell type as the reference cell type are excluded from consideration for
+#    # the consensus vote.
+#    credibility_count_max: 0
 
 #    # Maximum fraction of effect credibility across all specified reference
 #    # cell types for the respective effect to *not* be considered credible

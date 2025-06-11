@@ -9,7 +9,7 @@
 # File:     workflow/schemas/params.config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-05-26
+# Modified: 2025-06-11
 # License:  GNU All-Permissive License
 # Purpose:  Define valid parameter configs for the scCODA Snakemake workflow.
 
@@ -150,13 +150,19 @@ properties:
   consensus_vote:
     type: object
     properties:
+      credibility_count_max:
+        type: integer
+        minimum: 0
+        default: 0
       credibility_fraction_exclusive_min:
         type: number
         minimum: 0
         exclusiveMaximum: 1
         default: 0.5
 
-    default: { credibility_fraction_exclusive_min: 0.5 }
+    default:
+      credibility_count_max: 0
+      credibility_fraction_exclusive_min: 0.5
     additionalProperties: false
 
   file_formats:
@@ -225,7 +231,9 @@ default:
     cell_composition:
       stacked_barplot: { feature_name: samples }
       boxplots: { y_scale: log10, add_dots: True }
-  consensus_vote: { credibility_fraction_exclusive_min: 0.5 }
+  consensus_vote:
+    credibility_count_max: 0
+    credibility_fraction_exclusive_min: 0.5
   file_formats:
     h5ad: { read: { backed: r }, write: { compression: gzip } }
     tsv:

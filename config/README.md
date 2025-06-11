@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-05-26)
+[#]: # (Modified: 2025-06-11)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -614,6 +614,43 @@ scCODA with difference reference cell types.
 
 See [the corresponding section in pertpy's advanced scCODA
 tutorial][pertpy-sccoda-multiple-references] for more information.
+
+
+#### Credibility count threshold parameter
+
+The main reason to run scCODA with multiple reference cell types and rely on a
+consensus vote is because choosing a good reference cell type (*i.e.* one that
+does not change proportions across conditions) can be hard.
+However, if scCODA is run with several reference cell types and one or more of
+these are found to change credibly when using one or several of the other cell
+types as reference cell type, this could be considered evidence that these cell
+types are likely not good reference cell types.
+Thus, *in addition to what is suggested in [the
+tutorial][pertpy-sccoda-multiple-references]*, this workflow allows to exclude
+such cell types from 'casting a vote' in the consensus vote step.
+
+The `params:consensus_vote:credibility_count_max` parameter allows to define
+the threshold for excluding a used reference cell type from the consensus vote.
+
+*Note*: To skip this step and rather run the exact same consensus vote strategy
+as outlined in [pertpy's tutorial][pertpy-sccoda-multiple-references], simply
+ensure that this parameter is greater or equal to the number of [reference cell
+types configured](reference-cell-type-s-parameter).
+
+
+#### Default value
+
+This is the default value for the maximum number of times a cell type is
+allowed to show a credible effect (across all runs of scCODA using different
+cell type as the reference cell type) before the results of running scCODA
+using that particular cell type as the reference cell type are excluded from
+consideration for the consensus vote:
+
+```yaml
+params:
+  consensus_vote:
+    credibility_count_max: 0
+```
 
 
 #### Credibility fraction threshold parameter
