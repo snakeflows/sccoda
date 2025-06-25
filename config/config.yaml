@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-06-11
+# Modified: 2025-06-25
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -155,7 +155,7 @@ contrasts:
 #    # The order in which the cell types are specified determines their sort
 #    # order throughout the output files/tables/plots.
 #    # Must be a list with at least two values as at least one of the cell
-#    types has to serve as reference (see below).
+#    # types has to serve as reference (see below).
 #    # Alternatively, the special value `all` considers all cell types in the
 #    # dataset (in alphabetical order).
 #    cell_types: "all"
