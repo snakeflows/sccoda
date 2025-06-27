@@ -8,7 +8,7 @@
 # File:     workflow/schemas/params.standardized.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-05-26
+# Modified: 2025-06-24
 # License:  GNU All-Permissive License
 # Purpose:  Define valid parameter configs after standardizing for the scCODA
 #           Snakemake workflow.
@@ -54,9 +54,10 @@ description: >-
 # Validation keywords #
 #######################
 
-# In the config we allow to define a list of (at least two) cell types (in
-# order) to test or to indicate to consider all cell types in the provided
-# dataset (ordered alphabetically) via the special (string) value 'all'.
+# In the config we allow to define a list of (at least two) samples (in order)
+# to consider or to indicate to consider all samples in the provided dataset
+# (ordered alphabetically) via the special (string) value 'all'.
+# The same applies to the cell types to test.
 # Similarly, a single reference cell type can be specified as a string or
 # several can be specified in a (non-empty) list to trigger a consensus vote
 # approach.
@@ -86,6 +87,8 @@ allOf:
             $ref: "params.config.schema.yaml#/$defs/named_list_of_strings"
       sccoda:
         properties:
+          samples:
+            $ref: "common.schema.yaml#/$defs/multielement_stringset"
           cell_types:
             $ref: "common.schema.yaml#/$defs/multielement_stringset"
           reference_cell_types:

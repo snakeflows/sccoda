@@ -9,7 +9,7 @@
 # File:     config/config.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-03-24
-# Modified: 2025-06-25
+# Modified: 2025-06-27
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -150,6 +150,16 @@ contrasts:
 
 #  # Parameters affecting how scCODA is run by the workflow.
 #  sccoda:
+
+#    # Samples to consider.
+#    # The order in which the samples are specified determines their sort
+#    # order throughout the output files/tables/plots.
+#    # Must be a list with at least two values as at least one of the samples
+#    # will have to be assigned to the reference and at least one to the
+#    # alternative group of the contrast to test (see above).
+#    # Alternatively, the special value `all` considers all samples in the
+#    # dataset (in alphabetical order).
+#    samples: "all"
 
 #    # Cell types to test for changes.
 #    # The order in which the cell types are specified determines their sort

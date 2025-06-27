@@ -9,7 +9,7 @@
 # File:     workflow/schemas/params.config.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-06-11
+# Modified: 2025-06-27
 # License:  GNU All-Permissive License
 # Purpose:  Define valid parameter configs for the scCODA Snakemake workflow.
 
@@ -50,9 +50,10 @@ description: >-
 # Validation keywords #
 #######################
 
-# In the config we allow to define a list of (at least two) cell types (in
-# order) to test or to indicate to consider all cell types in the provided
-# dataset (ordered alphabetically) via the special (string) value 'all'.
+# In the config we allow to define a list of (at least two) samples (in order)
+# to consider or to indicate to consider all samples in the provided dataset
+# (ordered alphabetically) via the special (string) value 'all'.
+# The same applies to the cell types to test.
 # Similarly, a single reference cell type can be specified as a string or
 # several can be specified in a (non-empty) list to trigger a consensus vote
 # approach.
@@ -100,6 +101,9 @@ properties:
   sccoda:
     type: object
     properties:
+      samples:
+        $ref: "#/$defs/multielement_stringset_or_all"
+        default: all
       cell_types:
         $ref: "#/$defs/multielement_stringset_or_all"
         default: all
@@ -107,7 +111,11 @@ properties:
         $ref: "#/$defs/string_or_nonempty_stringset"
         default: all
       est_fdr: { $ref: "#/$defs/valid_fdr_or_list_of_such", default: 0.05 }
-    default: { cell_types: all, reference_cell_types: all, est_fdr: 0.05 }
+    default:
+      samples: all
+      cell_types: all
+      reference_cell_types: all
+      est_fdr: 0.05
     additionalProperties: false
 
   plot:
@@ -225,7 +233,11 @@ properties:
 
 default:
 
-  sccoda: { cell_types: all, reference_cell_types: all, est_fdr: 0.05 }
+  sccoda:
+    samples: all
+    cell_types: all
+    reference_cell_types: all
+    est_fdr: 0.05
   plot:
     palettes: { cell_type: tab20, contrast: BuPu }
     cell_composition:

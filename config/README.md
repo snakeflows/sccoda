@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     config/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-06-11)
+[#]: # (Modified: 2025-06-27)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -398,6 +398,29 @@ default values.
 
 The `params:sccoda` subsection allows to specify optional parameters that
 how scCODA is run by the workflow.
+
+
+#### Samples parameter
+
+Samples to consider.
+The order in which the samples are specified determines their sort order
+throughout the output files/tables/plots.
+Must be a list with at least two values as at least one of the samples will
+have to be assigned to the reference and at least one to the alternative group
+of the contrast to test (see [above](#definition-of-contrasts)).
+Alternatively, the special value `all` considers all samples in the dataset (in
+alphabetical order).
+
+
+##### Default value
+
+This is the default cell types parameter used by the workflow:
+
+```yaml
+params:
+  sccoda:
+    cell_types: "all"
+```
 
 
 #### Cell types parameter
