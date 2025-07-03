@@ -8,7 +8,7 @@
 # File:     workflow/schemas/params.standardized.schema.yaml
 # Author:   Marcel Schilling <mschilling@ub.edu>
 # Created:  2025-04-29
-# Modified: 2025-06-24
+# Modified: 2025-07-03
 # License:  GNU All-Permissive License
 # Purpose:  Define valid parameter configs after standardizing for the scCODA
 #           Snakemake workflow.
@@ -82,9 +82,11 @@ allOf:
   - $ref: params.config.schema.yaml
   - properties:
       plot:
-        palettes:
-          cell_type:
-            $ref: "params.config.schema.yaml#/$defs/named_list_of_strings"
+        properties:
+          palettes:
+            properties:
+              cell_type:
+                $ref: "params.config.schema.yaml#/$defs/named_list_of_strings"
       sccoda:
         properties:
           samples:
