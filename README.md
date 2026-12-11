@@ -171,7 +171,7 @@ This workflow uses [Jupyter Notebooks][jupyter-notebook] to implement and
 document the individual steps.
 The [`workflow/notebooks`](workflow/notebooks) directory contains those
 notebooks.
-After running the workflow, the `log` directory will contain the executed
+After running the workflow, the `logs` directory will contain the executed
 notebooks for each instance any of those notebooks was run.
 Tabular data contained in these notebooks is rendered as
 [DataTables][data-tables] using [JavaScript][ecmascript] via the
