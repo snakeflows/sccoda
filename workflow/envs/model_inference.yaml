@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: FSFAP
 
 
@@ -7,9 +7,9 @@
 #########
 
 # File:     workflow/envs/model_inference.yaml
-# Author:   Marcel Schilling <mschilling@ub.edu>
+# Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-04-23
-# Modified: 2025-05-27
+# Modified: 2026-12-11
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment for model inference step of the scCODA
 #           Snakemake workflow.
@@ -20,7 +20,7 @@
 ###########
 
 # Model inference conda environment for scCODA Snakemake workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 #
 # Copying and distribution of this file, with or without modification,
 # are permitted in any medium without royalty provided the copyright
@@ -57,6 +57,9 @@ dependencies:
   # Required to read/write in-/output cell compositon data / scCODA results
   # from/to H5ad files.
   - anndata
+
+  # Required to convert scCODA summary tables to H5ad-compatible data types.
+  - pandas
 
   # Requried to fit the scCODA model on from input cell composition data.
   # Notes:
