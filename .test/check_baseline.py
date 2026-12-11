@@ -43,6 +43,7 @@
 # Imports #
 ###########
 
+import csv
 import re
 import subprocess
 import sys
@@ -256,6 +257,49 @@ class BaselineTests(unittest.TestCase):
     ])
     self.assertTrue(is_numeric_dtype(composition.obs["collection_day"]))
     self.assertEqual(list(composition.obs["collection_day"]), [1, 1, 2, 2])
+
+  def test_import_credible_effects_from_producer(self):
+    producer = self.workdir / "producer.yaml"
+    producer.write_text("produce_fixture: true\n")
+    fit_dir = Path(
+      "sccoda/results/per_contrast/response/per_reference_cell_type/type_a"
+    )
+    effects = (
+      fit_dir / "per_est_fdr/0.1" /
+      "synthetic.sccoda_results.credible_effects.tsv"
+    )
+    self.snakemake(WORKED_IMPORT, str(effects), configs=(producer,))
+    self.check_composition()
+
+    fit = ad.read_h5ad(self.workdir / fit_dir / "synthetic.sccoda_results.h5ad")
+    cell_types = ["type_a", "type_b", "type_c"]
+    self.assertEqual(list(fit.var_names), cell_types)
+    summaries = (
+      "intercept_df",
+      "effect_df_Q('response')[T.response]",
+      "effect_df_Q('collection_day')",
+    )
+    for key in summaries:
+      self.assertEqual(list(fit.varm[key].index), cell_types)
+    self.assertGreater(
+      (self.workdir / fit_dir / "synthetic.sccoda_model.pkl").stat().st_size, 0,
+    )
+
+    with (self.workdir / effects).open(newline="") as stream:
+      reader = csv.DictReader(stream, delimiter="\t")
+      self.assertTrue(
+        {"cell_type", "credible_effect", "enriched", "log2fc"}
+        .issubset(reader.fieldnames or [])
+      )
+      rows = list(reader)
+    self.assertCountEqual([row["cell_type"] for row in rows], cell_types)
+    for row in rows:
+      log2fc = float(row["log2fc"])
+      self.assertIn(row["credible_effect"], {"true", "false"})
+      expected = ""
+      if row["credible_effect"] == "true":
+        expected = "control" if log2fc < 0 else "response"
+      self.assertEqual(row["enriched"], expected)
 
   def test_import_rejects_inconsistent_sample_covariate(self):
     self.make_fixture("--inconsistent-day")

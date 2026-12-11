@@ -39,6 +39,8 @@ The checks run the standalone and imported workflows with an existing H5AD
 and exercise an import that produces the H5AD in the same invocation.
 They assert cold and expanded job plans, compare imported composition
 counts and sample metadata, and check annotation diagnostics.
+One producer import also fits a model, reopens its H5AD, and checks the
+per-reference credible-effects table.
 
 ## Run the suite
 
