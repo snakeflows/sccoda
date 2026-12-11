@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: FSFAP
 
 
@@ -7,9 +7,9 @@
 #########
 
 # File:     workflow/envs/summarize_cell_composition.yaml
-# Author:   Marcel Schilling <mschilling@ub.edu>
+# Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-04-10
-# Modified: 2025-05-27
+# Modified: 2026-12-11
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment for cell composition summary step of the
 #           scCODA Snakemake workflow.
@@ -20,7 +20,7 @@
 ###########
 
 # Cell composition summary conda environment for scCODA Snakemake workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 #
 # Copying and distribution of this file, with or without modification,
 # are permitted in any medium without royalty provided the copyright
@@ -59,7 +59,10 @@ dependencies:
   - anndata
 
   # Required to define (tabular) covariates data (faster than `pandas`).
-  # Use LTS version to ensure support of older CPUs.
+  # The workflow uses Polars 1 categorical APIs.
+  - polars <2
+
+  # Required to support older CPUs through the compatibility runtime.
   - polars-lts-cpu
 
   # Required to convert `pandas.DataFrame`s to `polars` ones.

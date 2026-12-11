@@ -50,14 +50,12 @@ conda env create --name sccoda-fixture --file workflow/envs/global.yaml
 fixture_python="$(conda run --name sccoda-fixture python -c 'import sys; print(sys.executable)')"
 repo="$(pwd)"
 work="$(mktemp -d)"
-export CONDA_PINNED_PACKAGES='polars<2'
-export SNAKEMAKE_CONDA_PREFIX="$work/conda-polars1"
+export SNAKEMAKE_CONDA_PREFIX="$work/job-envs"
 "$fixture_python" "$repo/.test/check_baseline.py" -v
 ```
 
 The suite generates its inputs and outputs in temporary working directories.
-Use a fresh Conda prefix for the composition job.
-Polars 2 removed the categorical API used by the pinned notebook.
+Use a fresh Conda prefix to solve the declared job environments.
 
 ## Run the targets manually
 

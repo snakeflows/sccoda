@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: FSFAP
 
 
@@ -7,9 +7,9 @@
 #########
 
 # File:     workflow/envs/credible_effects_determination.yaml
-# Author:   Marcel Schilling <mschilling@ub.edu>
+# Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-05-06
-# Modified: 2025-05-27
+# Modified: 2026-12-11
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment for credible effects determination step of
 #           the scCODA Snakemake workflow.
@@ -21,7 +21,7 @@
 
 # Credible effects determination conda environment for scCODA Snakemake
 # workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 #
 # Copying and distribution of this file, with or without modification,
 # are permitted in any medium without royalty provided the copyright
@@ -67,7 +67,10 @@ dependencies:
   # Required to write (tabular) credible effects data to output TSV file
   # (alternative to `pandas`, used here for consistency with consensus vote
   #  step).
-  # Use LTS version to ensure support of older CPUs.
+  # The workflow uses Polars 1 categorical APIs.
+  - polars <2
+
+  # Required to support older CPUs through the compatibility runtime.
   - polars-lts-cpu
 
   # Required to pretty-print `DataFrame`s.
