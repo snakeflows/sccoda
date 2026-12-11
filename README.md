@@ -148,8 +148,10 @@ In short:
 Start with an annotated H5AD containing the sample, cell-type, contrast, and
 covariate columns named in your [configuration](config/README.md).
 Set `input.annotated_scrnaseq_data` to its path.
-The file must already exist when Snakemake loads the annotations, including
-during a dry run.
+Supply an existing H5AD or import this workflow in a Snakefile with a rule
+that produces the configured H5AD path.
+The `resolve_observations` checkpoint reads the file and validates its
+annotations when it runs.
 
 ```sh
 snakemake --cores 1 --dry-run summarize_cell_composition_all
@@ -163,6 +165,34 @@ Find the sample-by-cell-type count matrix and its sample metadata in
 `results/per_contrast/<contrast>/<input-stem>.cell_composition.h5ad`.
 Use `credible_effects_determination_all` to request per-reference,
 per-FDR credible-effects tables after model fitting.
+
+
+## Import with an upstream H5AD
+
+Pass the producer's output path as `input.annotated_scrnaseq_data` in the
+imported workflow's config.
+If you set a module prefix, pass the same absolute H5AD path to both
+workflows so the prefix applies to the scCODA outputs while both sides
+refer to the same input file.
+
+For a selective rule import, include `resolve_observations` along with the
+analysis rules and targets you use.
+On Snakemake 8.0.0 and 9.5.1, also import the input rules of any selected
+catch-all target, such as `summarize_cell_composition_all_contrasts` for
+`summarize_cell_composition_all`.
+The [synthetic import](.test/Snakefile) demonstrates an ordinary producer
+and renamed rules with a path prefix.
+The verified import configuration uses a single scCODA instance per
+invocation.
+
+The checkpoint resolves regex contrasts and the `all` selectors from the
+input annotations.
+A cold dry run shows the checkpoint, any upstream producer, and the
+targets that are already known.
+Reference-dependent model and effect paths appear once Snakemake has a
+current checkpoint output.
+Run `resolve_observations` (or its imported alias) first if you need to
+inspect the expanded dry run without running the analysis notebooks.
 
 
 ## Troubleshooting
@@ -214,7 +244,8 @@ itself (otherwise you shouldn't run the workflow itself either).
 ## Maintainer checks
 
 Run the [synthetic H5AD regression checks](.test/README.md) to verify
-standalone planning, the workflow import, and composition output.
+standalone planning, the workflow import with an upstream producer, and
+composition output.
 
 
 ## Citation

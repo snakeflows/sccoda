@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 
@@ -7,9 +7,9 @@
 #########
 
 # File:     workflow/Snakefile
-# Author:   Marcel Schilling <mschilling@ub.edu>
+# Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-03-24
-# Modified: 2025-05-27
+# Modified: 2026-12-11
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Main Snakefile for the scCODA Snakemake workflow.
 
@@ -19,7 +19,7 @@
 ###########
 
 # Main Snakefile for scCODA Snakemake workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 #
 # This file is part of the scCODA Snakemake workflow.
 # The scCODA Snakemake workflow is free software: you can redistribute it
@@ -94,4 +94,5 @@ include: "rules/results_summary.smk"
 
 # By default, generate all targets of the results summary step.
 rule all:
-  input: rules.results_summary_all.input
+  # Selective imports can omit this target and its prerequisite rules.
+  input: lambda wc: rules.results_summary_all.input.notebooks(wc)

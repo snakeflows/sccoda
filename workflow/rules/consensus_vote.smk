@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 
@@ -7,9 +7,9 @@
 #########
 
 # File:     workflow/rules/consensus_vote.smk
-# Author:   Marcel Schilling <mschilling@ub.edu>
+# Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-04-29
-# Modified: 2025-05-05
+# Modified: 2026-12-11
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Summarize scCODA results across reference cell types for the scCODA
 #           Snakemake workflow.
@@ -20,7 +20,7 @@
 ###########
 
 # Consensus vote Snakefile for scCODA Snakemake workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 #
 # This file is part of the scCODA Snakemake workflow.
 # The scCODA Snakemake workflow is free software: you can redistribute it
@@ -52,6 +52,12 @@ SCCODA_CONSENSUS_VOTE_TSVS = [
 ]
 
 
+def consensus_effects(wildcards):
+  return credible_effects_paths(
+    [wildcards.contrast], [wildcards.est_fdr], reference_cell_types(wildcards)
+  )
+
+
 #########
 # Rules #
 #########
@@ -60,14 +66,8 @@ SCCODA_CONSENSUS_VOTE_TSVS = [
 # Jupyter Notebook as script & log.
 rule consensus_vote_single_contrast_and_fdr:
   input:
-    sccoda_per_reference_cell_type_credible_effects_tsvs = [
-      PER_CONTRAST_RESULTS_DIR / "{contrast}" /
-        PER_REFERENCE_CELL_TYPE_DIR_NAME / reference_cell_type /
-        PER_EST_FDR_DIR_NAME / "{est_fdr}" /
-        SCCODA_CREDIBLE_EFFECTS_TSV_NAME
-      for reference_cell_type in
-        config["params"]["sccoda"]["reference_cell_types"]
-    ]
+    sccoda_per_reference_cell_type_credible_effects_tsvs = consensus_effects,
+    resolved_observations = resolved_observations
   output:
     sccoda_consensus_vote_tsv = ensure(PER_CONTRAST_RESULTS_DIR /
                                          "{contrast}" /
@@ -79,6 +79,9 @@ rule consensus_vote_single_contrast_and_fdr:
                         PER_EST_FDR_DIR_NAME / "{est_fdr}" /
                         "consensus_vote.ipynb",
                       non_empty=True)
+  params:
+    consensus = config["params"]["consensus_vote"],
+    tsv = FILE_FORMAT_PARAMS["tsv"]
   conda:
     "../envs/consensus_vote.yaml"
   threads: config["params"]["file_formats"]["tsv"]["read"]["n_threads"]
@@ -99,4 +102,5 @@ rule consensus_vote_all_contrasts_and_fdrs:
 # Convenience pseudo-rule to summarize all scCODA results across reference cell
 # types.
 rule consensus_vote_all:
-  input: rules.consensus_vote_all_contrasts_and_fdrs.input
+  input:
+    lambda wildcards: rules.consensus_vote_all_contrasts_and_fdrs.input

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 
@@ -6,11 +6,12 @@
 # About #
 #########
 
-# File:    workflow/rules/summarize_cell_composition.smk
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-04-10
-# License: GNU Affero General Public License version 3 or later
-# Purpose: Summarize cell composition for the scCODA Snakemake workflow.
+# File:     workflow/rules/summarize_cell_composition.smk
+# Author:   Marcel Schilling <mschilling@idibell.cat>
+# Created:  2025-04-10
+# Modified: 2026-12-11
+# License:  GNU Affero General Public License version 3 or later
+# Purpose:  Summarize cell composition for the scCODA Snakemake workflow.
 
 
 ###########
@@ -18,7 +19,7 @@
 ###########
 
 # Cell composition summary Snakefile for scCODA Snakemake workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 #
 # This file is part of the scCODA Snakemake workflow.
 # The scCODA Snakemake workflow is free software: you can redistribute it
@@ -55,7 +56,8 @@ CELL_COMPOSITION_H5ADS = [
 # Notebook as script & log.
 rule summarize_cell_composition_single_contrast:
   input:
-    sc_expression_h5ad = config["input"]["annotated_scrnaseq_data"]
+    sc_expression_h5ad = config["input"]["annotated_scrnaseq_data"],
+    resolved_observations = resolved_observations
   output:
     cell_composition_h5ad = ensure(PER_CONTRAST_RESULTS_DIR / "{contrast}" /
                                      CELL_COMPOSITION_H5AD_NAME,
@@ -64,6 +66,11 @@ rule summarize_cell_composition_single_contrast:
     notebook = ensure(PER_CONTRAST_LOGS_DIR / "{contrast}" /
                         "summarize_cell_composition.ipynb",
                       non_empty=True)
+  params:
+    identifiers = config["identifiers"],
+    h5ad = FILE_FORMAT_PARAMS["h5ad"],
+    plots = PLOT_PARAMS["cell_composition"],
+    contrast_palette = PLOT_PARAMS["palettes"]["contrast"]
   conda:
     "../envs/summarize_cell_composition.yaml"
   notebook:
@@ -81,4 +88,5 @@ rule summarize_cell_composition_all_contrasts:
 
 # Convenience pseudo-rule to generate all cell composition summary targets.
 rule summarize_cell_composition_all:
-  input: rules.summarize_cell_composition_all_contrasts.input
+  input:
+    lambda wildcards: rules.summarize_cell_composition_all_contrasts.input

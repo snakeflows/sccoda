@@ -6,11 +6,12 @@
 # About #
 #########
 
-# File:    .test/check_baseline.py
-# Author:  Marcel Schilling <mschilling@idibell.cat>
-# Created: 2026-12-11
-# License: GNU Affero General Public License version 3 or later
-# Purpose: Check the scCODA public entry points with a synthetic H5AD.
+# File:     .test/check_baseline.py
+# Author:   Marcel Schilling <mschilling@idibell.cat>
+# Created:  2026-12-11
+# Modified: 2026-12-11
+# License:  GNU Affero General Public License version 3 or later
+# Purpose:  Check the scCODA public entry points with a synthetic H5AD.
 
 
 ###########
@@ -63,15 +64,20 @@ CONFIG = TEST_DIR / "config/config.yaml"
 INPUT = Path("resources/synthetic.h5ad")
 STANDALONE = REPO / "workflow/Snakefile"
 WORKED_IMPORT = TEST_DIR / "Snakefile"
+MANIFEST = "results/.sccoda/synthetic.resolved_observations.json"
 COMPOSITION_H5AD = "results/per_contrast/response/synthetic.cell_composition.h5ad"
 
+CHECKPOINT = "resolve_observations"
+PRODUCER = "generate_synthetic_h5ad"
 COMPOSITION_RULE = "summarize_cell_composition_single_contrast"
 FIT_RULE = "model_inference_single_contrast"
 EFFECTS_RULE = "credible_effects_determination"
 COMPOSITION_TARGET = "summarize_cell_composition_all"
+FIT_TARGET = "model_inference_all"
 EFFECTS_TARGET = "credible_effects_determination_all"
 JOB_BLOCK = re.compile(
-  r"^[ \t]*(?:local)?rule[ \t]+(\w+):[ \t]*\n((?:[ \t]+[^\n]*\n)*)",
+  r"^[ \t]*(?:local)?(?:rule|checkpoint)[ \t]+(\w+):[ \t]*\n"
+  r"((?:[ \t]+[^\n]*\n)*)",
   re.MULTILINE,
 )
 
@@ -114,7 +120,10 @@ class BaselineTests(unittest.TestCase):
     )
 
   def check_plan(self, snakefile, references, alias="", prefix="", configs=()):
-    targets = (alias + COMPOSITION_TARGET, alias + EFFECTS_TARGET)
+    self.snakemake(snakefile, alias + CHECKPOINT, configs=configs)
+    targets = (
+      alias + COMPOSITION_TARGET, alias + FIT_TARGET, alias + EFFECTS_TARGET,
+    )
     result = self.snakemake(
       snakefile, *targets, options=("--dry-run", "--nocolor"), configs=configs,
     )
@@ -122,23 +131,32 @@ class BaselineTests(unittest.TestCase):
 
     input_path = self.workdir / INPUT if alias else INPUT
     composition = prefix + COMPOSITION_H5AD
+    manifest = prefix + MANIFEST
     expected = [
-      (alias + COMPOSITION_RULE, frozenset([str(input_path)]), frozenset([composition])),
+      (alias + COMPOSITION_RULE, frozenset([str(input_path), manifest]),
+       frozenset([composition])),
       (alias + COMPOSITION_TARGET, frozenset([composition]), frozenset()),
     ]
     results = f"{prefix}results/per_contrast/response"
     effects = []
+    fitted = []
     for reference in references:
       fit_dir = f"{results}/per_reference_cell_type/{reference}"
       model_files = frozenset([
         f"{fit_dir}/synthetic.sccoda_results.h5ad",
         f"{fit_dir}/synthetic.sccoda_model.pkl",
       ])
-      expected.append((alias + FIT_RULE, frozenset([composition]), model_files))
+      fit_inputs = frozenset([composition, manifest])
+      expected.append((alias + FIT_RULE, fit_inputs, model_files))
+      fitted.extend(model_files)
       for fdr in ("0.05", "0.1"):
         path = f"{fit_dir}/per_est_fdr/{fdr}/synthetic.sccoda_results.credible_effects.tsv"
-        expected.append((alias + EFFECTS_RULE, model_files, frozenset([path])))
+        effect_inputs = model_files | {manifest}
+        expected.append(
+          (alias + EFFECTS_RULE, effect_inputs, frozenset([path]))
+        )
         effects.append(path)
+    expected.append((alias + FIT_TARGET, frozenset(fitted), frozenset()))
     expected.append((alias + EFFECTS_TARGET, frozenset(effects), frozenset()))
     self.assertEqual(jobs, Counter(expected))
 
@@ -162,6 +180,64 @@ class BaselineTests(unittest.TestCase):
   def test_import_composition(self):
     self.make_fixture()
     self.snakemake(WORKED_IMPORT, "composition")
+    self.check_composition()
+
+  def test_import_composition_from_producer(self):
+    producer = self.workdir / "producer.yaml"
+    producer.write_text("produce_fixture: true\n")
+    self.assertFalse((self.workdir / INPUT).exists())
+    planned = self.snakemake(
+      WORKED_IMPORT, "composition", "sccoda_" + EFFECTS_TARGET,
+      options=("--dry-run", "--nocolor"), configs=(producer,),
+    )
+    jobs = {rule: (inputs, outputs) for rule, inputs, outputs
+            in planned_jobs(planned.stdout + planned.stderr)}
+    self.assertEqual(set(jobs), {
+      PRODUCER, "sccoda_" + CHECKPOINT, "sccoda_" + COMPOSITION_RULE,
+      "composition", "sccoda_" + EFFECTS_TARGET,
+    })
+    h5ad = str(self.workdir / INPUT)
+    self.assertEqual(jobs[PRODUCER][1], {h5ad})
+    checkpoint_inputs, checkpoint_outputs = jobs["sccoda_" + CHECKPOINT]
+    self.assertIn(h5ad, checkpoint_inputs)
+    self.assertEqual(checkpoint_outputs, {"sccoda/" + MANIFEST})
+    source_names = {
+      Path(path.removesuffix(" (cached)")).name for path in checkpoint_inputs
+    }
+    self.assertTrue({
+      "resolve_observations.py",
+      "contrasts.standardized.schema.yaml",
+      "params.standardized.schema.yaml",
+    }.issubset(source_names))
+    self.assertFalse((self.workdir / INPUT).exists())
+
+    self.snakemake(WORKED_IMPORT, "composition", configs=(producer,))
+    self.check_composition()
+    warm = self.snakemake(WORKED_IMPORT, "composition", configs=(producer,))
+    self.assertIn("Nothing to be done", warm.stdout + warm.stderr)
+
+    references = self.workdir / "references.yaml"
+    references.write_text(
+      "params:\n  sccoda:\n    reference_cell_types: [type_a, type_c]\n"
+    )
+    self.check_plan(
+      WORKED_IMPORT, ("type_a", "type_c"),
+      alias="sccoda_", prefix="sccoda/", configs=(producer, references),
+    )
+    removed_reference = (
+      "sccoda/results/per_contrast/response/per_reference_cell_type/type_b/"
+      "synthetic.sccoda_results.h5ad"
+    )
+    rejected = self.snakemake(
+      WORKED_IMPORT, removed_reference, options=("--dry-run",),
+      configs=(producer, references), succeeds=False,
+    )
+    self.assertIn(
+      "Reference cell type `type_b` was not selected",
+      rejected.stdout + rejected.stderr,
+    )
+
+  def check_composition(self):
     composition = ad.read_h5ad(self.workdir / "sccoda" / COMPOSITION_H5AD)
 
     samples = ["sample_a", "sample_b", "sample_c", "sample_d"]
@@ -184,12 +260,37 @@ class BaselineTests(unittest.TestCase):
   def test_import_rejects_inconsistent_sample_covariate(self):
     self.make_fixture("--inconsistent-day")
     result = self.snakemake(
-      WORKED_IMPORT, "composition", options=("--dry-run",), succeeds=False,
+      WORKED_IMPORT, "composition", succeeds=False,
     )
     diagnostic = result.stdout + result.stderr
     self.assertIn("Sample `sample_a`", diagnostic)
     self.assertIn("with different values for `collection_day`", diagnostic)
     self.assertIn("a confounding factor specified for contrast `response`", diagnostic)
+    self.assertFalse((self.workdir / "sccoda" / COMPOSITION_H5AD).exists())
+
+  def test_named_palette_with_all_cell_types_and_references(self):
+    self.make_fixture()
+    palette = self.workdir / "palette.yaml"
+    palette.write_text(
+      "params:\n  plot:\n    palettes:\n      cell_type:\n"
+      "        type_a: red\n        type_b: green\n        type_c: blue\n"
+    )
+    self.check_plan(
+      WORKED_IMPORT, ("type_a", "type_b", "type_c"),
+      alias="sccoda_", prefix="sccoda/", configs=(palette,),
+    )
+
+  def test_import_rejects_an_unknown_sample(self):
+    self.make_fixture()
+    samples = self.workdir / "samples.yaml"
+    samples.write_text(
+      "params:\n  sccoda:\n    samples: [sample_a, unknown_sample]\n"
+    )
+    result = self.snakemake(
+      WORKED_IMPORT, "composition", configs=(samples,), succeeds=False,
+    )
+    self.assertIn("Unknown samples in observation `sample_id`", result.stderr)
+    self.assertIn("unknown_sample", result.stderr)
     self.assertFalse((self.workdir / "sccoda" / COMPOSITION_H5AD).exists())
 
 

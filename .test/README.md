@@ -8,11 +8,12 @@ SPDX-License-Identifier: FSFAP
 [#]: # ( About )
 [#]: # (#######)
 
-[#]: # (File:    .test/README.md)
-[#]: # (Author:  Marcel Schilling <mschilling@idibell.cat>)
-[#]: # (Created: 2026-12-11)
-[#]: # (License: GNU All-Permissive License)
-[#]: # (Purpose: Document the synthetic H5AD regression checks.)
+[#]: # (File:     .test/README.md)
+[#]: # (Author:   Marcel Schilling <mschilling@idibell.cat>)
+[#]: # (Created:  2026-12-11)
+[#]: # (Modified: 2026-12-11)
+[#]: # (License:  GNU All-Permissive License)
+[#]: # (Purpose:  Document the synthetic H5AD regression checks.)
 
 
 [#]: # (#########)
@@ -34,10 +35,10 @@ SPDX-License-Identifier: FSFAP
 
 # Synthetic H5AD regression checks
 
-The checks run both entry points with an existing H5AD.
-They assert exact planned jobs and paths, execute the imported composition
-target, compare its counts and sample metadata, and check the diagnostic for an
-inconsistent sample covariate.
+The checks run the standalone and imported workflows with an existing H5AD
+and exercise an import that produces the H5AD in the same invocation.
+They assert cold and expanded job plans, compare imported composition
+counts and sample metadata, and check annotation diagnostics.
 
 ## Run the suite
 
@@ -60,11 +61,10 @@ Polars 2 removed the categorical API used by the pinned notebook.
 
 ## Run the targets manually
 
-Generate the H5AD before loading either Snakefile.
 The Workflow Catalog uses `.test/` and the workflow template puts test
 configuration in `.test/config/config.yaml`.
-Copy the test config to the temporary working directory to keep the fixture and
-job outputs out of the checkout.
+Copy the test config to the temporary working directory to keep the
+fixture and job outputs out of the checkout.
 [Workflow Catalog][catalog] · [Workflow template][template]
 
 ```sh
@@ -74,33 +74,49 @@ cd "$work"
 "$fixture_python" "$repo/.test/make_fixture.py" resources/synthetic.h5ad
 
 snakemake --snakefile "$repo/workflow/Snakefile" \
+  --workflow-profile "$repo/workflow/profiles/default" --cores 1 \
+  resolve_observations
+snakemake --snakefile "$repo/workflow/Snakefile" \
   --workflow-profile "$repo/workflow/profiles/default" --cores 1 --dry-run \
   summarize_cell_composition_all credible_effects_determination_all
+```
+
+Use a separate empty directory for the producer import.
+The test-only `produce_fixture` setting adds an ordinary rule that writes
+the configured H5AD.
+
+```sh
+mkdir "$work/producer"
+cd "$work/producer"
+printf 'produce_fixture: true\n' > producer.yaml
 
 snakemake --snakefile "$repo/.test/Snakefile" \
   --workflow-profile "$repo/workflow/profiles/default" --cores 1 --dry-run \
-  --configfile config/config.yaml -- \
-  sccoda_summarize_cell_composition_all sccoda_credible_effects_determination_all
+  --configfile "$work/config/config.yaml" producer.yaml -- \
+  composition sccoda_credible_effects_determination_all
 
 snakemake --snakefile "$repo/.test/Snakefile" \
   --workflow-profile "$repo/workflow/profiles/default" --cores 1 \
-  --configfile config/config.yaml -- composition
+  --configfile "$work/config/config.yaml" producer.yaml -- composition
 ```
+
+Repeat the first producer command after the composition run to inspect the
+expanded model and effects plan.
 
 The fixture has five samples and three cell types.
 The `response` contrast includes `control`, `response_early`, and `response_late`.
 The two response labels match the regex.
 The `holdout` sample stays outside the contrast.
 
-The default plan has one composition job, three fits, and six credible-effects
-jobs for FDRs 0.05 and 0.1.
+The expanded default plan has three fits and six credible-effects jobs for
+FDRs 0.05 and 0.1.
 The `automatic` case in the suite has one fit and two credible-effects jobs.
 
 The [import Snakefile](Snakefile) passes the test config to the scCODA workflow.
-It imports the composition, fit, and credible-effects producers and their
-aggregate targets.
-The absolute H5AD path lets setup and the aliased composition rule read the
-same file.
+It imports the checkpoint, composition, fit, and credible-effects rules
+and their aggregate targets.
+The producer, checkpoint, and composition rule all use the same absolute
+H5AD path.
 Imported results and logs use the `sccoda/` prefix.
 
 The `composition` target follows the aliased rule's named

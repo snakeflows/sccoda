@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 
@@ -6,12 +6,13 @@
 # About #
 #########
 
-# File:    workflow/rules/results_summary.smk
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-05-14
-# License: GNU Affero General Public License version 3 or later
-# Purpose: Summarize scCODA results across desired false discovery rates for
-#          the scCODA Snakemake workflow.
+# File:     workflow/rules/results_summary.smk
+# Author:   Marcel Schilling <mschilling@idibell.cat>
+# Created:  2025-05-14
+# Modified: 2026-12-11
+# License:  GNU Affero General Public License version 3 or later
+# Purpose:  Summarize scCODA results across desired false discovery rates for
+#           the scCODA Snakemake workflow.
 
 
 ###########
@@ -19,7 +20,7 @@
 ###########
 
 # Results summary Snakefile for scCODA Snakemake workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 #
 # This file is part of the scCODA Snakemake workflow.
 # The scCODA Snakemake workflow is free software: you can redistribute it
@@ -60,11 +61,16 @@ rule results_summary_single_contrast:
       PER_CONTRAST_RESULTS_DIR / "{contrast}" / PER_EST_FDR_DIR_NAME /
         f"{est_fdr}" / SCCODA_CONSENSUS_VOTE_TSV_NAME
       for est_fdr in config["params"]["sccoda"]["est_fdr"]
-    ]
+    ],
+    resolved_observations = resolved_observations
   log:
     notebook = ensure(PER_CONTRAST_LOGS_DIR / "{contrast}" /
                         "results_summary.ipynb",
                       non_empty=True)
+  params:
+    cell_type_identifier = config["identifiers"]["cell_type"],
+    read_tsv = FILE_FORMAT_PARAMS["tsv"]["read"],
+    est_fdr = SCCODA_PARAMS["est_fdr"]
   conda:
     "../envs/results_summary.yaml"
   threads: config["params"]["file_formats"]["tsv"]["read"]["n_threads"]
@@ -84,4 +90,5 @@ rule results_summary_all_contrasts:
 # Convenience pseudo-rule to summarize all scCODA results across desired false
 # discovery rates.
 rule results_summary_all:
-  input: rules.results_summary_all_contrasts.input
+  input:
+    notebooks = lambda wc: rules.results_summary_all_contrasts.input

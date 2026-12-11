@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 
@@ -6,12 +6,13 @@
 # About #
 #########
 
-# File:    workflow/rules/credible_effects_determination.smk
-# Author:  Marcel Schilling <mschilling@ub.edu>
-# Created: 2025-05-05
-# License: GNU Affero General Public License version 3 or later
-# Purpose: Query credible effects from scCODA model(s) for the scCODA Snakemake
-#          workflow.
+# File:     workflow/rules/credible_effects_determination.smk
+# Author:   Marcel Schilling <mschilling@idibell.cat>
+# Created:  2025-05-05
+# Modified: 2026-12-11
+# License:  GNU Affero General Public License version 3 or later
+# Purpose:  Query credible effects from scCODA model(s) for the
+#           scCODA Snakemake workflow.
 
 
 ###########
@@ -19,7 +20,7 @@
 ###########
 
 # Credible effects determination Snakefile for scCODA Snakemake workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 #
 # This file is part of the scCODA Snakemake workflow.
 # The scCODA Snakemake workflow is free software: you can redistribute it
@@ -40,18 +41,26 @@
 # Paths #
 #########
 
-# List of paths to TSV files with credible effects as per scCODA results for
-# one specific contrast, reference cell type and desired false discovery rate
-# each.
-SCCODA_CREDIBLE_EFFECTS_TSVS = [
-  PER_CONTRAST_RESULTS_DIR / contrast /
-    PER_REFERENCE_CELL_TYPE_DIR_NAME / reference_cell_type /
-    PER_EST_FDR_DIR_NAME / f"{est_fdr}" /
-    SCCODA_CREDIBLE_EFFECTS_TSV_NAME
-  for est_fdr in config["params"]["sccoda"]["est_fdr"]
-  for reference_cell_type in config["params"]["sccoda"]["reference_cell_types"]
-  for contrast in config["contrasts"]
-]
+# Paths to credible-effects TSVs for the given contrasts, reference cell
+# types, and desired false discovery rates.
+def credible_effects_paths(contrasts, fdrs, references):
+  return [
+    str(
+      PER_CONTRAST_RESULTS_DIR / contrast / PER_REFERENCE_CELL_TYPE_DIR_NAME /
+      reference / PER_EST_FDR_DIR_NAME / str(fdr) /
+      SCCODA_CREDIBLE_EFFECTS_TSV_NAME
+    )
+    for fdr in fdrs
+    for reference in references
+    for contrast in contrasts
+  ]
+
+
+def all_credible_effects(wildcards):
+  return credible_effects_paths(
+    config["contrasts"], SCCODA_PARAMS["est_fdr"],
+    reference_cell_types(wildcards),
+  )
 
 
 #########
@@ -68,7 +77,8 @@ rule credible_effects_determination:
     sccoda_model_pkl = ( PER_CONTRAST_RESULTS_DIR / "{contrast}" /
                            PER_REFERENCE_CELL_TYPE_DIR_NAME /
                            "{reference_cell_type}" /
-                           SCCODA_MODEL_PKL_NAME )
+                           SCCODA_MODEL_PKL_NAME ),
+    resolved_observations = resolved_observations_for_reference
   output:
     sccoda_credible_effects_tsv = ensure(
       PER_CONTRAST_RESULTS_DIR / "{contrast}" /
@@ -82,6 +92,9 @@ rule credible_effects_determination:
                         PER_EST_FDR_DIR_NAME / "{est_fdr}" /
                         "credible_effects_determination.ipynb",
                       non_empty=True)
+  params:
+    read_pkl = FILE_FORMAT_PARAMS["pkl"]["read"],
+    write_tsv = FILE_FORMAT_PARAMS["tsv"]["write"]
   conda:
     "../envs/credible_effects_determination.yaml"
   notebook:
@@ -94,4 +107,5 @@ rule credible_effects_determination:
 
 # Convenience pseudo-rule to fit all scCODA models.
 rule credible_effects_determination_all:
-  input: SCCODA_CREDIBLE_EFFECTS_TSVS
+  input:
+    sccoda_credible_effects_tsvs = all_credible_effects

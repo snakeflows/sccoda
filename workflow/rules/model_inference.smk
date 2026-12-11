@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 
@@ -7,9 +7,9 @@
 #########
 
 # File:     workflow/rules/model_inference.smk
-# Author:   Marcel Schilling <mschilling@ub.edu>
+# Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-04-23
-# Modified: 2025-05-05
+# Modified: 2026-12-11
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Fit scCODA model(s) for the scCODA Snakemake workflow.
 
@@ -19,7 +19,7 @@
 ###########
 
 # Model inference Snakefile for scCODA Snakemake workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 #
 # This file is part of the scCODA Snakemake workflow.
 # The scCODA Snakemake workflow is free software: you can redistribute it
@@ -40,20 +40,26 @@
 # Paths #
 #########
 
-# List of paths to H5ad files with scCODA results for one specific contrast and
-# reference cell type combination each.
-SCCODA_RESULTS_H5ADS = [
-  PER_CONTRAST_RESULTS_DIR / contrast /
-    PER_REFERENCE_CELL_TYPE_DIR_NAME / reference_cell_type /
-    SCCODA_RESULTS_H5AD_NAME
-  for contrast in config["contrasts"]
-  for reference_cell_type in config["params"]["sccoda"]["reference_cell_types"]
-]
+def model_paths(wildcards, filename):
+  references = reference_cell_types(wildcards)
+  return [
+    str(
+      PER_CONTRAST_RESULTS_DIR / contrast / PER_REFERENCE_CELL_TYPE_DIR_NAME /
+      reference / filename
+    )
+    for contrast in config["contrasts"]
+    for reference in references
+  ]
 
-# List of paths to pickle files with scCODA model for one specific contrast and
-# reference cell type combination each.
-SCCODA_MODEL_PKLS = [ sccoda_results_h5ad.parent / SCCODA_MODEL_PKL_NAME
-                      for sccoda_results_h5ad in SCCODA_RESULTS_H5ADS ]
+
+# Paths to H5AD files with scCODA results for each contrast and reference.
+def fitted_h5ads(wildcards):
+  return model_paths(wildcards, SCCODA_RESULTS_H5AD_NAME)
+
+
+# Paths to the corresponding pickled scCODA models.
+def fitted_models(wildcards):
+  return model_paths(wildcards, SCCODA_MODEL_PKL_NAME)
 
 
 #########
@@ -64,7 +70,8 @@ SCCODA_MODEL_PKLS = [ sccoda_results_h5ad.parent / SCCODA_MODEL_PKL_NAME
 rule model_inference_single_contrast:
   input:
     cell_composition_h5ad = (PER_CONTRAST_RESULTS_DIR / "{contrast}" /
-                               CELL_COMPOSITION_H5AD_NAME)
+                               CELL_COMPOSITION_H5AD_NAME),
+    resolved_observations = resolved_observations_for_reference
   output:
     sccoda_results_h5ad = ensure(PER_CONTRAST_RESULTS_DIR / "{contrast}" /
                                    PER_REFERENCE_CELL_TYPE_DIR_NAME /
@@ -82,6 +89,12 @@ rule model_inference_single_contrast:
                         "{reference_cell_type}" /
                         "model_inference.ipynb",
                       non_empty=True)
+  params:
+    confounders = lambda wildcards: (
+      config["contrasts"][wildcards.contrast]["confounders"]
+    ),
+    write_h5ad = FILE_FORMAT_PARAMS["h5ad"]["write"],
+    write_pkl = FILE_FORMAT_PARAMS["pkl"]["write"]
   conda:
     "../envs/model_inference.yaml"
   notebook:
@@ -96,9 +109,15 @@ rule model_inference_single_contrast:
 # config.
 rule model_inference_all_contrasts:
   input:
-    sccoda_results_h5ads = SCCODA_RESULTS_H5ADS,
-    sccoda_model_pkls = SCCODA_MODEL_PKLS
+    sccoda_results_h5ads = fitted_h5ads,
+    sccoda_model_pkls = fitted_models
 
 # Convenience pseudo-rule to fit all scCODA models.
 rule model_inference_all:
-  input: rules.model_inference_all_contrasts.input
+  input:
+    sccoda_results_h5ads = lambda wc: (
+      rules.model_inference_all_contrasts.input.sccoda_results_h5ads(wc)
+    ),
+    sccoda_model_pkls = lambda wc: (
+      rules.model_inference_all_contrasts.input.sccoda_model_pkls(wc)
+    )
