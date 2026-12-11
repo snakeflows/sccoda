@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 SPDX-License-Identifier: FSFAP
 -->
 
@@ -9,9 +9,9 @@ SPDX-License-Identifier: FSFAP
 [#]: # (#######)
 
 [#]: # (File:     README.md)
-[#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
+[#]: # (Author:   Marcel Schilling <mschilling@idibell.cat>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-05-14)
+[#]: # (Modified: 2026-12-11)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document the scCODA Snakemake workflow.)
 
@@ -21,7 +21,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (#########)
 
 [#]: # (README Markdown file for scCODA Snakemake workflow.)
-[#]: # (Copyright \(C\) 2025  Marcel Schilling)
+[#]: # (Copyright \(C\) 2025-2026  Marcel Schilling)
 [#]: #
 [#]: # (Copying and distribution of this file, with or without modification,)
 [#]: # (are permitted in any medium without royalty provided the copyright)
@@ -47,13 +47,14 @@ A [Snakemake][snakemake] [workflow][snakemake-workflow-catalog] to run
 * [License](#license)
 * [Usage](#usage)
 * [Installation](#installation)
+* [Run a composition summary](#run-a-composition-summary)
 * [Citation](#citation)
 ---
 
 
 ## License
 
-Copyright © 2025  [Marcel Schilling](mailto:mschilling@ub.edu)
+Copyright © 2025-2026  [Marcel Schilling](mailto:mschilling@idibell.cat)
 
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU Affero General Public License as published by the Free
@@ -142,6 +143,28 @@ In short:
    snakedeploy deploy-workflow 'https://codeberg.org/mschilli/snakeflow.sccoda.git'
    ```
 
+## Run a composition summary
+
+Start with an annotated H5AD containing the sample, cell-type, contrast, and
+covariate columns named in your [configuration](config/README.md).
+Set `input.annotated_scrnaseq_data` to its path.
+The file must already exist when Snakemake loads the annotations, including
+during a dry run.
+
+```sh
+snakemake --cores 1 --dry-run summarize_cell_composition_all
+CONDA_PINNED_PACKAGES='polars<2' snakemake --cores 1 \
+  --conda-prefix .snakemake/conda-polars1 summarize_cell_composition_all
+```
+
+The composition notebook uses a categorical API from Polars 1.
+The command uses a dedicated Conda prefix for that dependency.
+Find the sample-by-cell-type count matrix and its sample metadata in
+`results/per_contrast/<contrast>/<input-stem>.cell_composition.h5ad`.
+Use `credible_effects_determination_all` to request per-reference,
+per-FDR credible-effects tables after model fitting.
+
+
 ## Troubleshooting
 
 This workflow uses [Jupyter Notebooks][jupyter-notebook] to implement and
@@ -186,6 +209,12 @@ the [workflow/notebooks](workflow/notebooks) directory (which you can inspect
 to rule out any malicious code as well) without any further modification.
 Therefore, trusting the log notebooks is save, as long as you trust workflow
 itself (otherwise you shouldn't run the workflow itself either).
+
+
+## Maintainer checks
+
+Run the [synthetic H5AD regression checks](.test/README.md) to verify
+standalone planning, the workflow import, and composition output.
 
 
 ## Citation

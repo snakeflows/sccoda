@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: © 2026 Marcel Schilling <mschilling@idibell.cat>
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    .test/config/config.yaml
+# Author:  Marcel Schilling <mschilling@idibell.cat>
+# Created: 2026-12-11
+# License: GNU All-Permissive License
+# Purpose: Configure the synthetic H5AD regression checks.
+
+
+###########
+# License #
+###########
+
+# Configure the synthetic H5AD regression checks.
+# Copyright (C) 2026  Marcel Schilling
+#
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+###############
+# Test config #
+###############
+
+input:
+  annotated_scrnaseq_data: resources/synthetic.h5ad
+
+identifiers:
+  sample: sample_id
+  cell_type: cell_type
+
+contrasts:
+  response:
+    observation: condition
+    reference: control
+    alternative:
+      name: response
+      regex: "^response_"
+    confounders: collection_day
+
+params:
+  sccoda:
+    est_fdr: [0.05, 0.1]

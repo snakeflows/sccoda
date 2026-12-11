@@ -1,0 +1,70 @@
+# SPDX-FileCopyrightText: © 2026 Marcel Schilling <mschilling@idibell.cat>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+
+#########
+# About #
+#########
+
+# File:    .test/Snakefile
+# Author:  Marcel Schilling <mschilling@idibell.cat>
+# Created: 2026-12-11
+# License: GNU Affero General Public License version 3 or later
+# Purpose: Import the scCODA rules for the H5AD regression checks.
+
+
+###########
+# License #
+###########
+
+# Import the scCODA rules for the H5AD regression checks.
+# Copyright (C) 2026  Marcel Schilling
+#
+# This file is part of the scCODA Snakemake workflow.
+# The scCODA Snakemake workflow is free software: you can redistribute it
+# and/or modify it under the terms of the GNU Affero General Public License
+# as published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+# License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
+###########
+# Imports #
+###########
+
+from copy import deepcopy
+from pathlib import Path
+
+
+module_config = deepcopy(config)
+# The Module reads this file during setup. An absolute path also keeps the
+# prefix from changing the rule input.
+module_config["input"]["annotated_scrnaseq_data"] = str(
+  Path(module_config["input"]["annotated_scrnaseq_data"]).resolve()
+)
+
+module sccoda:
+  snakefile: "../workflow/Snakefile"
+  config: module_config
+  prefix: "sccoda"
+
+
+use rule summarize_cell_composition_single_contrast, summarize_cell_composition_all, \
+  model_inference_single_contrast, credible_effects_determination, \
+  credible_effects_determination_all from sccoda as sccoda_*
+
+
+rule composition:
+  default_target: True
+  input:
+    cell_composition_h5ads=expand(
+      rules.sccoda_summarize_cell_composition_single_contrast.output.cell_composition_h5ad,
+      contrast=config["contrasts"],
+    )
