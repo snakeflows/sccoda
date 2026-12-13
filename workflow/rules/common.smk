@@ -176,6 +176,11 @@ if not isinstance(SCCODA_PARAMS["est_fdr"], list):
 references = SCCODA_PARAMS["reference_cell_types"]
 if isinstance(references, str) and references != "all":
   SCCODA_PARAMS["reference_cell_types"] = [references]
+if (isinstance(references, list) and "automatic" in references
+    and len(references) > 1):
+  raise WorkflowError(
+    "`params.sccoda.reference_cell_types`: `automatic` must stand alone."
+  )
 
 FILE_FORMAT_PARAMS = config["params"]["file_formats"]
 PLOT_PARAMS = config["params"]["plot"]
