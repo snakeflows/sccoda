@@ -44,6 +44,10 @@ dependencies:
   - bioconductor-anndatar
   - bioconductor-rhdf5
   - bioconductor-singlecellexperiment
+  # The affected Bioconda rhdf5 build links against libcrypto.so.3.
+  # TODO: Remove this pin once the selected Bioconda build declares its
+  # OpenSSL runtime and a clean converter can write H5AD without the pin.
+  - openssl >=3,<4
   - r-base
   - r-matrix
   - r-seuratobject
