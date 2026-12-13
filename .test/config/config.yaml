@@ -6,11 +6,12 @@
 # About #
 #########
 
-# File:    .test/config/config.yaml
-# Author:  Marcel Schilling <mschilling@idibell.cat>
-# Created: 2026-12-11
-# License: GNU All-Permissive License
-# Purpose: Configure the synthetic H5AD regression checks.
+# File:     .test/config/config.yaml
+# Author:   Marcel Schilling <mschilling@idibell.cat>
+# Created:  2026-12-11
+# Modified: 2026-12-13
+# License:  GNU All-Permissive License
+# Purpose:  Configure the synthetic H5AD regression checks.
 
 
 ###########
@@ -31,7 +32,7 @@
 ###############
 
 input:
-  annotated_scrnaseq_data: resources/synthetic.h5ad
+  annotated_scrnaseq_data_h5ad: resources/synthetic.h5ad
 
 identifiers:
   sample: sample_id

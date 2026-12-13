@@ -9,7 +9,7 @@
 # File:     workflow/rules/summarize_cell_composition.smk
 # Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-04-10
-# Modified: 2026-12-11
+# Modified: 2026-12-13
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Summarize cell composition for the scCODA Snakemake workflow.
 
@@ -56,7 +56,7 @@ CELL_COMPOSITION_H5ADS = [
 # Notebook as script & log.
 rule summarize_cell_composition_single_contrast:
   input:
-    sc_expression_h5ad = config["input"]["annotated_scrnaseq_data"],
+    sc_expression_h5ad = config["input"]["annotated_scrnaseq_data_h5ad"],
     resolved_observations = resolved_observations
   output:
     cell_composition_h5ad = ensure(PER_CONTRAST_RESULTS_DIR / "{contrast}" /

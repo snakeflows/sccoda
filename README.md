@@ -11,7 +11,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@idibell.cat>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2026-12-11)
+[#]: # (Modified: 2026-12-13)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document the scCODA Snakemake workflow.)
 
@@ -147,7 +147,7 @@ In short:
 
 Start with an annotated H5AD containing the sample, cell-type, contrast, and
 covariate columns named in your [configuration](config/README.md).
-Set `input.annotated_scrnaseq_data` to its path.
+Set `input.annotated_scrnaseq_data_h5ad` to its path.
 Supply an existing H5AD or import this workflow in a Snakefile with a rule
 that produces the configured H5AD path.
 The `resolve_observations` checkpoint reads the file and validates its
@@ -169,8 +169,8 @@ per-FDR credible-effects tables after model fitting.
 
 ## Import with an upstream H5AD
 
-Pass the producer's output path as `input.annotated_scrnaseq_data` in the
-imported workflow's config.
+Pass the producer's output path as `input.annotated_scrnaseq_data_h5ad`
+in the imported workflow's config.
 If you set a module prefix, pass the same absolute H5AD path to both
 workflows so the prefix applies to the scCODA outputs while both sides
 refer to the same input file.

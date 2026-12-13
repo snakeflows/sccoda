@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: FSFAP
 
 
@@ -7,9 +7,9 @@
 #########
 
 # File:     workflow/schemas/config.schema.yaml
-# Author:   Marcel Schilling <mschilling@ub.edu>
+# Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-03-24
-# Modified: 2025-05-08
+# Modified: 2026-12-13
 # License:  GNU All-Permissive License
 # Purpose:  Define valid configs for the scCODA Snakemake workflow.
 
@@ -19,7 +19,7 @@
 ###########
 
 # Config JSON Schema YAML file for scCODA Snakemake workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 
 # Copying and distribution of this file, with or without modification,
 # are permitted in any medium without royalty provided the copyright
@@ -56,8 +56,8 @@ properties:
 
   input:
     type: object
-    properties: { annotated_scrnaseq_data: { type: string } }
-    required: [ annotated_scrnaseq_data ]
+    properties: { annotated_scrnaseq_data_h5ad: { type: string } }
+    required: [ annotated_scrnaseq_data_h5ad ]
     additionalProperties: false
 
   identifiers:

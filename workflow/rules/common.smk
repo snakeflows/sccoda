@@ -9,7 +9,7 @@
 # File:     workflow/rules/common.smk
 # Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-03-24
-# Modified: 2026-12-11
+# Modified: 2026-12-13
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Global setup of Snakemake workflow setup (common to all
 #           rules) for the scCODA Snakemake workflow.
@@ -198,7 +198,9 @@ RESULTS_DIR = Path(RESULTS_DIR_NAME)
 LOGS_DIR = Path(LOGS_DIR_NAME)
 PER_CONTRAST_RESULTS_DIR = RESULTS_DIR / PER_CONTRAST_DIR_NAME
 PER_CONTRAST_LOGS_DIR = LOGS_DIR / PER_CONTRAST_DIR_NAME
-SC_EXPRESSION_H5AD_NAME = Path(config["input"]["annotated_scrnaseq_data"]).name
+SC_EXPRESSION_H5AD_NAME = Path(
+  config["input"]["annotated_scrnaseq_data_h5ad"]
+).name
 CELL_COMPOSITION_H5AD_NAME = Path(SC_EXPRESSION_H5AD_NAME).with_suffix(
   CELL_COMPOSITION_H5AD_SUFFIX
 ).name
@@ -227,7 +229,7 @@ SCHEMA_DIR = workflow.current_basedir.join("../schemas")
 
 checkpoint resolve_observations:
   input:
-    sc_expression_h5ad = config["input"]["annotated_scrnaseq_data"],
+    sc_expression_h5ad = config["input"]["annotated_scrnaseq_data_h5ad"],
     resolver = workflow.source_path("../scripts/resolve_observations.py"),
     schemas = [
       workflow.source_path(f"../schemas/{name}.schema.yaml")

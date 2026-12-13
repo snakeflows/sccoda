@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+# SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 # SPDX-License-Identifier: FSFAP
 
 
@@ -7,9 +7,9 @@
 #########
 
 # File:     config/config.yaml
-# Author:   Marcel Schilling <mschilling@ub.edu>
+# Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-03-24
-# Modified: 2025-06-27
+# Modified: 2026-12-13
 # License:  GNU All-Permissive License
 # Purpose:  Documented example config for the scCODA Snakemake workflow.
 
@@ -19,7 +19,7 @@
 ###########
 
 # Example config YAML file for scCODA Snakemake workflow.
-# Copyright (C) 2025  Marcel Schilling
+# Copyright (C) 2025-2026  Marcel Schilling
 
 # Copying and distribution of this file, with or without modification,
 # are permitted in any medium without royalty provided the copyright
@@ -49,7 +49,7 @@
 input:
 
   # Path to H5ad file with annotated scRNA-seq data.
-  annotated_scrnaseq_data: "input/annotated_scrnaseq_data.h5ad"
+  annotated_scrnaseq_data_h5ad: "input/annotated_scrnaseq_data.h5ad"
 
 # Names of 'observations' (*i.e.* metadata columns) providing information on
 # cells that are relevant to run scCODA.

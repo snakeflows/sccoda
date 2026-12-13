@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: © 2025 Marcel Schilling <mschilling@ub.edu>
+SPDX-FileCopyrightText: © 2025-2026 Marcel Schilling <mschilling@idibell.cat>
 SPDX-License-Identifier: FSFAP
 -->
 
@@ -9,9 +9,9 @@ SPDX-License-Identifier: FSFAP
 [#]: # (#######)
 
 [#]: # (File:     config/README.md)
-[#]: # (Author:   Marcel Schilling <mschilling@ub.edu>)
+[#]: # (Author:   Marcel Schilling <mschilling@idibell.cat>)
 [#]: # (Created:  2025-03-14)
-[#]: # (Modified: 2025-06-27)
+[#]: # (Modified: 2026-12-13)
 [#]: # (License:  GNU All-Permissive License)
 [#]: # (Purpose:  Document how to configure the scCODA Snakemake workflow.)
 
@@ -21,7 +21,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # (#########)
 
 [#]: # (README Markdown file for scCODA Snakemake workflow.)
-[#]: # (Copyright \(C\) 2025  Marcel Schilling)
+[#]: # (Copyright \(C\) 2025-2026  Marcel Schilling)
 [#]: #
 [#]: # (Copying and distribution of this file, with or without modification,)
 [#]: # (are permitted in any medium without royalty provided the copyright)
@@ -54,9 +54,12 @@ To configure the scCODA Snakemake workflow, simply modify [the
 The `input` section of [the `config.yaml` file](config.yaml) specifies the
 input data for scCODA.
 
-The `annotated_scrnaseq_data` field is required and must point to a valid (and
-readable) [H5ad][h5ad] file containing an [AnnData][anndata] object with the
-(previously) annotated scRNA-seq data to run scCODA on.
+Set `input.annotated_scrnaseq_data_h5ad` to a readable [H5AD][h5ad] file
+containing the annotated [AnnData][anndata] object.
+
+When updating from an earlier revision, rename
+`input.annotated_scrnaseq_data` to `input.annotated_scrnaseq_data_h5ad`
+in both standalone and imported config.
 
 Throughout the workflow documentation that file might also be referred to
 simply as '*the input H5ad file*'.
@@ -78,7 +81,7 @@ A valid input data configuration section could look like this:
 
 ```yaml
 input:
-  annotated_scrnaseq_data: "input/annotated_scrnaseq_data.h5ad"
+  annotated_scrnaseq_data_h5ad: "input/annotated_scrnaseq_data.h5ad"
 ```
 
 In the above example, the `input` directory would be expected to exist within
@@ -89,7 +92,7 @@ paths can be used:
 
 ```yaml
 input:
-  annotated_scrnaseq_data: "/data/project_x/scrna/clustered.h5ad"
+  annotated_scrnaseq_data_h5ad: "/data/project_x/scrna/clustered.h5ad"
 ```
 
 

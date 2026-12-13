@@ -9,7 +9,7 @@
 # File:     .test/Snakefile
 # Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2026-12-11
-# Modified: 2026-12-11
+# Modified: 2026-12-13
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Import the scCODA rules for the H5AD regression checks.
 
@@ -46,8 +46,8 @@ from pathlib import Path
 
 module_config = deepcopy(config)
 # Both workflows use the same path even when module outputs have a prefix.
-module_config["input"]["annotated_scrnaseq_data"] = str(
-  Path(module_config["input"]["annotated_scrnaseq_data"]).resolve()
+module_config["input"]["annotated_scrnaseq_data_h5ad"] = str(
+  Path(module_config["input"]["annotated_scrnaseq_data_h5ad"]).resolve()
 )
 
 if module_config.pop("produce_fixture", False):
@@ -55,7 +55,7 @@ if module_config.pop("produce_fixture", False):
     input:
       generator=Path(workflow.basedir) / "make_fixture.py"
     output:
-      h5ad=module_config["input"]["annotated_scrnaseq_data"]
+      h5ad=module_config["input"]["annotated_scrnaseq_data_h5ad"]
     conda:
       "../workflow/envs/global.yaml"
     shell:
