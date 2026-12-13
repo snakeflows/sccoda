@@ -495,13 +495,12 @@ consensus vote will be applied.
 See [the pertpy documentation][pertpy-sccoda-multiple-references] for more
 information regarding this strategy.
 
-When setting a single value, two special values exist that trigger specific
-strategies:
+Two special values select a reference strategy.
 
-1. `automatic`: Lets scCODA pick the (single) 'best' reference type (see [the
-   corresponding documentation][pertpy-sccoda-prepare] for details).
+1. `automatic` lets scCODA pick a single reference cell type.
    Specify it as a scalar or as the only item in a list.
    The consensus log reports the selected cell type.
+   [Pertpy reference selection][pertpy-sccoda-prepare]
 2. `all`: Runs scCODA with every cell type to test (see
    [above](#cell-types-parameter)) as reference individually and applies the
    consensus vote strategy (see [the corresponding
@@ -668,9 +667,10 @@ Additionally, the `palette` parameter defaults to the palette set in
 
 ### Consensus vote parameters
 
-The `params:consensus_vote` subsection allows to specify optional parameters
-that affect how the workflow derives the consensus vote across several runs of
-scCODA with difference reference cell types.
+The `params:consensus_vote` subsection sets how the workflow combines
+scCODA runs across reference cell types, separately for each contrast and
+estimated FDR.
+One named or automatically selected reference uses the same voting rules.
 
 See [the corresponding section in pertpy's advanced scCODA
 tutorial][pertpy-sccoda-multiple-references] for more information.
@@ -678,33 +678,18 @@ tutorial][pertpy-sccoda-multiple-references] for more information.
 
 #### Credibility count threshold parameter
 
-The main reason to run scCODA with multiple reference cell types and rely on a
-consensus vote is because choosing a good reference cell type (*i.e.* one that
-does not change proportions across conditions) can be hard.
-However, if scCODA is run with several reference cell types and one or more of
-these are found to change credibly when using one or several of the other cell
-types as reference cell type, this could be considered evidence that these cell
-types are likely not good reference cell types.
-Thus, *in addition to what is suggested in [the
-tutorial][pertpy-sccoda-multiple-references]*, this workflow allows to exclude
-such cell types from 'casting a vote' in the consensus vote step.
-
-The `params:consensus_vote:credibility_count_max` parameter allows to define
-the threshold for excluding a used reference cell type from the consensus vote.
-
-*Note*: To skip this step and rather run the exact same consensus vote strategy
-as outlined in [pertpy's tutorial][pertpy-sccoda-multiple-references], simply
-ensure that this parameter is greater or equal to the number of [reference cell
-types configured](reference-cell-type-s-parameter).
+The workflow counts how many fits call each fitted reference cell type
+credible before excluding any runs.
+A reference run is eligible when the count for its reference cell type is
+at most `params:consensus_vote:credibility_count_max`.
+Setting the limit at or above the number of fitted references makes every
+run eligible.
 
 
 #### Default value
 
-This is the default value for the maximum number of times a cell type is
-allowed to show a credible effect (across all runs of scCODA using different
-cell type as the reference cell type) before the results of running scCODA
-using that particular cell type as the reference cell type are excluded from
-consideration for the consensus vote:
+The default keeps reference runs whose reference cell type never shows a
+credible effect at that FDR.
 
 ```yaml
 params:
@@ -715,31 +700,47 @@ params:
 
 #### Credibility fraction threshold parameter
 
-The general idea of running scCODA with multiple reference cell types is to
-identify cell types that show credible effects that are 'largely independent'
-of the (choice of) reference cell type (see [the
-documentation][pertpy-sccoda-multiple-references] referenced
-[above](#consensus-vote-parameters)).
-The definition of 'largely independent' is thereby such that the corresponding
-effect has to be credible in more than a certain fraction of all scCODA runs
-with different reference cell types.
+The credible fraction divides the number of credible votes by the number
+of eligible reference runs.
+Each eligible run contributes one row per tested cell type, including its
+own noncredible reference row.
+`mean_log2fc` averages all those rows.
 
-The `params:consensus_vote:credibility_fraction_exclusive_min` parameter allows
-to define that threshold.
+An effect is credible by consensus when its fraction strictly exceeds
+`params:consensus_vote:credibility_fraction_exclusive_min`.
 
 
 #### Default value
 
-This is the default value for the maximum fraction of effect credibility across
-all specified reference cell types for the respective effect to *not* be
-considered credible 'largely independent' of the reference cell type (*i.e.* a
-fraction greater than this threshold will be required):
+The default requires a credible fraction greater than 0.5.
 
 ```yaml
 params:
   consensus_vote:
     credibility_fraction_exclusive_min: 0.5
 ```
+
+
+#### Unavailable consensus
+
+When no reference run is eligible, the workflow reports consensus as
+unavailable for that contrast and FDR.
+The TSV retains each tested cell type with zero credible votes,
+`credible_consensus=false`, and blank fraction, direction, enrichment, and
+mean fold change.
+When eligible runs give zero credible votes, the fraction is zero and
+`mean_log2fc` reflects those runs.
+
+The results summary identifies unavailable FDRs and reports the lowest
+tested FDR with a positive consensus call for each cell type.
+When every FDR is unavailable, the summary shows a message in place of
+the fold-change plot.
+
+The standalone `consensus_vote_all` target writes
+`*.sccoda_results.credible_effects.consensus_vote.tsv` under
+`results/per_contrast/<contrast>/per_est_fdr/<fdr>/`.
+The default target also runs the summary notebook at
+`logs/per_contrast/<contrast>/results_summary.ipynb`.
 
 
 ### File format parameters
