@@ -707,7 +707,10 @@ own noncredible reference row.
 `mean_log2fc` averages all those rows.
 
 An effect is credible by consensus when its fraction strictly exceeds
-`params:consensus_vote:credibility_fraction_exclusive_min`.
+`params:consensus_vote:credibility_fraction_exclusive_min` and every
+credible vote gives the same direction.
+If credible votes give both directions, the table reports the count and
+fraction, sets `unambiguous_direction=false`, and leaves `enriched` blank.
 
 
 #### Default value
