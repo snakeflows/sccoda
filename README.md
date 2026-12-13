@@ -129,8 +129,8 @@ In short:
 3. Create a local copy of [the workflow][workflow-repo]:
 
    ```sh
-   git clone 'https://codeberg.org/mschilli/snakeflow.sccoda.git'
-   cd snakeflow.sccoda
+   git clone 'https://github.com/snakeflows/sccoda.git'
+   cd sccoda
    ```
 
    , or deploy [the workflow][workflow-repo] as [a module][snakemake-modules]
@@ -138,9 +138,10 @@ In short:
 
 
    ```sh
-   mkdir snakeflow.sccoda
-   cd snakeflow.sccoda
-   snakedeploy deploy-workflow 'https://codeberg.org/mschilli/snakeflow.sccoda.git'
+   mkdir sccoda
+   cd sccoda
+   snakedeploy deploy-workflow 'https://github.com/snakeflows/sccoda' \
+     . --branch main
    ```
 
 ## Run a composition summary
@@ -298,7 +299,7 @@ repository][workflow-repo] in the meantime.
 [conda]: https://conda.io "Conda home page"
 [snakemake-install]: https://snakemake.readthedocs.io/en/stable/getting_started/installation.html#full-installation "Snakemake install guide"
 [snakedeploy]: https://snakedeploy.readthedocs.io/ "Snakedeploy home page"
-[workflow-repo]: https://codeberg.org/mschilli/snakeflow.sccoda "Workflow repository"
+[workflow-repo]: https://github.com/snakeflows/sccoda "Workflow repository"
 [jupyter-notebook]: https://jupyter-notebook.readthedocs.io "Jupyter Notebook documentation"
 [data-tables]: https://datatables.net "DataTables home page"
 [ecmascript]: https://ecma-international.org/publications-and-standards/standards/ecma-262/ "ECMAScript home page"
