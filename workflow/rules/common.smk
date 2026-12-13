@@ -42,8 +42,6 @@
 #############
 
 # Define directory and file names.
-RESULTS_DIR_NAME = "results"
-LOGS_DIR_NAME = "logs"
 PER_CONTRAST_DIR_NAME = "per_contrast"
 PER_REFERENCE_CELL_TYPE_DIR_NAME = "per_reference_cell_type"
 PER_EST_FDR_DIR_NAME = "per_est_fdr"
@@ -203,8 +201,8 @@ wildcard_constraints:
 #########
 
 # Globally define paths and (config-dependent) directory and file names.
-RESULTS_DIR = Path(RESULTS_DIR_NAME)
-LOGS_DIR = Path(LOGS_DIR_NAME)
+RESULTS_DIR = Path(config["output_dir"])
+LOGS_DIR = Path(config["log_dir"])
 PER_CONTRAST_RESULTS_DIR = RESULTS_DIR / PER_CONTRAST_DIR_NAME
 PER_CONTRAST_LOGS_DIR = LOGS_DIR / PER_CONTRAST_DIR_NAME
 if ANNOTATED_SCRNASEQ_DATA_RDS is None:

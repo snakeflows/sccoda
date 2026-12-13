@@ -159,8 +159,9 @@ The `rds_to_h5ad_conversion` rule writes
 `resolve_observations` checkpoint validates the H5AD annotations.
 The composition target schedules these jobs in the same run.
 To request just the converted H5AD, use `rds_to_h5ad_conversion_all`.
-Conversion logs are in `logs/rds_to_h5ad_conversion/` with the RDS stem
-and `.out` or `.err` extensions.
+Conversion logs are under `<log_dir>/rds_to_h5ad_conversion/` with the
+RDS stem and `.out` or `.err` extensions.
+See [output directories](config/README.md#output-directories) for defaults.
 
 ```sh
 snakemake --cores 1 --dry-run summarize_cell_composition_all
@@ -171,7 +172,7 @@ CONDA_PINNED_PACKAGES='polars<2' snakemake --cores 1 \
 The composition notebook uses a categorical API from Polars 1.
 The command uses a dedicated Conda prefix for that dependency.
 Find the sample-by-cell-type count matrix and its sample metadata in
-`results/per_contrast/<contrast>/<input-stem>.cell_composition.h5ad`.
+`<output_dir>/per_contrast/<contrast>/<input-stem>.cell_composition.h5ad`.
 Use `credible_effects_determination_all` to request per-reference,
 per-FDR credible-effects tables after model fitting.
 
@@ -227,8 +228,7 @@ This workflow uses [Jupyter Notebooks][jupyter-notebook] to implement and
 document the individual steps.
 The [`workflow/notebooks`](workflow/notebooks) directory contains those
 notebooks.
-After running the workflow, the `logs` directory will contain the executed
-notebooks for each instance any of those notebooks was run.
+After a run, the configured `log_dir` contains the executed notebooks.
 Tabular data contained in these notebooks is rendered as
 [DataTables][data-tables] using [JavaScript][ecmascript] via the
 [ITables][itables] [Python][python] wrapper to allow for intactive exploration

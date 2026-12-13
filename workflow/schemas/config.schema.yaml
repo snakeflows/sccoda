@@ -107,6 +107,9 @@ properties:
   # See `workflow/rules/common.smk` for details.
   params: { $ref: params.config.schema.yaml }
 
+  output_dir: { type: string, minLength: 1, default: results }
+  log_dir: { type: string, minLength: 1, default: logs }
+
 required: [ input, identifiers, contrasts ]
 
 additionalProperties: false

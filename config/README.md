@@ -43,6 +43,7 @@ To configure the scCODA Snakemake workflow, simply modify [the
 ## Table of contents
 
 * [Input data configuration](#input-data-configuration)
+* [Output directories](#output-directories)
 * [Identifiers selection](#identifiers-selection)
 * [Definition of contrasts](#definition-of-contrasts)
 * [Optional parameters](#optional-parameters)
@@ -126,6 +127,26 @@ via `--snakefile`.
 Snakemake merges `--configfile` overlays into the workflow config.
 Adding the RDS path through an overlay on an H5AD config therefore
 leaves both input keys and fails validation.
+
+
+## Output directories
+
+The optional top-level settings `output_dir` and `log_dir` default to
+`results` and `logs`, respectively.
+Set either in standalone config or in the config passed by an importing
+workflow.
+
+```yaml
+output_dir: results/sccoda
+log_dir: logs/sccoda
+```
+
+The result directory includes the observation checkpoint, composition
+H5ADs, fits, credible-effects tables, and consensus tables.
+The log directory includes the Seurat conversion logs and executed
+notebooks.
+The converted cell-level H5AD uses the existing
+`resources/annotated_scrnaseq/` directory.
 
 
 ## Identifiers selection
@@ -741,9 +762,9 @@ the fold-change plot.
 
 The standalone `consensus_vote_all` target writes
 `*.sccoda_results.credible_effects.consensus_vote.tsv` under
-`results/per_contrast/<contrast>/per_est_fdr/<fdr>/`.
+`<output_dir>/per_contrast/<contrast>/per_est_fdr/<fdr>/`.
 The default target also runs the summary notebook at
-`logs/per_contrast/<contrast>/results_summary.ipynb`.
+`<log_dir>/per_contrast/<contrast>/results_summary.ipynb`.
 
 
 ### File format parameters
