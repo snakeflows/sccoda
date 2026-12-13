@@ -76,6 +76,84 @@ valid_ids <- function(ids) {
     anyDuplicated(ids) == 0L
 }
 
+write_encoding <- function(h5_object, encoding, version) {
+  rhdf5::h5writeAttribute(encoding, h5_object, "encoding-type",
+                         asScalar = TRUE)
+  rhdf5::h5writeAttribute(version, h5_object, "encoding-version",
+                         asScalar = TRUE)
+}
+
+write_singleton_array <- function(file, name, data_type, value, encoding,
+                                  memory_type = NULL) {
+  shape <- rhdf5::H5Screate_simple(1L)
+  on.exit(rhdf5::H5Sclose(shape))
+  dataset <- rhdf5::H5Dcreate(file, name, data_type, shape)
+  on.exit(rhdf5::H5Dclose(dataset), add = TRUE, after = FALSE)
+  rhdf5::H5Dwrite(dataset, value, h5type = memory_type)
+  write_encoding(dataset, encoding, "0.2.0")
+}
+
+write_nullable_singleton <- function(file, name, data_type, source) {
+  rhdf5::h5createGroup(file, name)
+  group <- rhdf5::H5Gopen(file, name)
+  on.exit(rhdf5::H5Gclose(group))
+  values_name <- paste0(name, "/values")
+  if (is.character(source)) {
+    write_encoding(group, "nullable-string-array", "0.1.0")
+    rhdf5::h5writeAttribute("NA", group, "na-value", asScalar = TRUE)
+    write_singleton_array(file, values_name, data_type, "", "string-array")
+  } else {
+    write_encoding(group, "nullable-integer", "0.1.0")
+    write_singleton_array(file, values_name, "H5T_STD_I32LE", 0L, "array")
+  }
+  mask_type <- rhdf5::H5Tenum_create("H5T_NATIVE_SCHAR")
+  rhdf5::H5Tenum_insert(mask_type, name = "FALSE", value = 0L)
+  rhdf5::H5Tenum_insert(mask_type, name = "TRUE", value = 1L)
+  write_singleton_array(file, paste0(name, "/mask"), mask_type, as.raw(1L),
+                        "array", memory_type = mask_type)
+}
+
+write_scalar_as_array <- function(file, name, encoding, source) {
+  scalar <- rhdf5::H5Dopen(file, name)
+  data_type <- rhdf5::H5Dget_type(scalar)
+  value <- rhdf5::H5Dread(scalar)
+  rhdf5::H5Dclose(scalar)
+  rhdf5::h5delete(file, name)
+
+  # Scalar serialization loses the null mask for strings and integers.
+  if ((is.character(source) || is.integer(source)) && is.na(source)) {
+    write_nullable_singleton(file, name, data_type, source)
+    return(invisible(NULL))
+  }
+  if (is.factor(value)) {
+    # rhdf5 reads the HDF5 Boolean enum as a factor with codes 1 and 2.
+    codes <- as.raw(as.integer(value) - 1L)
+    write_singleton_array(file, name, data_type, codes, encoding,
+                          memory_type = data_type)
+  } else {
+    write_singleton_array(file, name, data_type, value, encoding)
+  }
+}
+
+# anndataR 1.2.3 writes length-one data frame vectors as scalars.
+# AnnData requires arrays for the row index and columns.
+fix_singleton_dataframe <- function(path, group, source_annotations) {
+  file <- rhdf5::H5Fopen(path)
+  on.exit(rhdf5::H5Fclose(file))
+  dataframe_attributes <- rhdf5::h5readAttributes(file, group)
+  columns <- c(dataframe_attributes[["_index"]],
+               dataframe_attributes[["column-order"]])
+  array_encoding <- c(string = "string-array", "numeric-scalar" = "array")
+  for (column in columns) {
+    name <- paste(group, column, sep = "/")
+    encoding <- rhdf5::h5readAttributes(file, name)[["encoding-type"]]
+    if (encoding %in% names(array_encoding)) {
+      write_scalar_as_array(file, name, array_encoding[[encoding]],
+                            source_annotations[[column]])
+    }
+  }
+}
+
 
 #####################
 # RDS input reading #
@@ -163,8 +241,13 @@ sce <- SingleCellExperiment(
   assays = list(counts = count_matrix),
   colData = DataFrame(annotations, check.names = FALSE)
 )
+singleton_axes <- c(obs = ncol(sce) == 1L, var = nrow(sce) == 1L)
 adata <- as_AnnData(sce, x_mapping = "counts", layers_mapping = FALSE)
 rm(sce, count_matrix, stored_counts, annotations)
 invisible(gc())
 
 write_h5ad(adata, h5ad_output)
+for (group in names(singleton_axes)[singleton_axes]) {
+  source_annotations <- if (group == "obs") adata$obs else NULL
+  fix_singleton_dataframe(h5ad_output, group, source_annotations)
+}
