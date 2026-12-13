@@ -9,16 +9,16 @@
 # File:     .test/check_baseline.py
 # Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2026-12-11
-# Modified: 2026-12-11
+# Modified: 2026-12-13
 # License:  GNU Affero General Public License version 3 or later
-# Purpose:  Check the scCODA public entry points with a synthetic H5AD.
+# Purpose:  Check the scCODA public entry points with synthetic inputs.
 
 
 ###########
 # License #
 ###########
 
-# Check the scCODA public entry points with a synthetic H5AD.
+# Check the scCODA public entry points with synthetic inputs.
 # Copyright (C) 2026  Marcel Schilling
 #
 # This file is part of the scCODA Snakemake workflow.
@@ -36,7 +36,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
-"""Check the synthetic example through Snakemake's public entry points."""
+"""Check synthetic inputs through the public Snakemake entry points."""
 
 
 ###########
@@ -62,13 +62,17 @@ TEST_DIR = Path(__file__).resolve().parent
 REPO = TEST_DIR.parent
 PROFILE = REPO / "workflow/profiles/default"
 CONFIG = TEST_DIR / "config/config.yaml"
+SEURAT_CONFIG = TEST_DIR / "config/seurat.yaml"
 INPUT = Path("resources/synthetic.h5ad")
+SEURAT_INPUT = Path("resources/synthetic.rds")
+CONVERTED_H5AD = Path("resources/annotated_scrnaseq/synthetic.h5ad")
 STANDALONE = REPO / "workflow/Snakefile"
 WORKED_IMPORT = TEST_DIR / "Snakefile"
 MANIFEST = "results/.sccoda/synthetic.resolved_observations.json"
 COMPOSITION_H5AD = "results/per_contrast/response/synthetic.cell_composition.h5ad"
 
 CHECKPOINT = "resolve_observations"
+CONVERTER = "rds_to_h5ad_conversion"
 PRODUCER = "generate_synthetic_h5ad"
 COMPOSITION_RULE = "summarize_cell_composition_single_contrast"
 FIT_RULE = "model_inference_single_contrast"
@@ -103,6 +107,19 @@ class BaselineTests(unittest.TestCase):
   def make_fixture(self, *options):
     self.run_command(sys.executable, TEST_DIR / "make_fixture.py", INPUT, *options)
 
+  def make_seurat_fixture(self, single_cell=False):
+    self.make_fixture()
+    cells = ad.read_h5ad(self.workdir / INPUT).obs
+    cells["collection_day"] += 0.25
+    cells["feature-a"] = np.arange(len(cells)) % 5
+    cells["feature-b"] = 2 * (np.arange(len(cells)) % 3)
+    if single_cell:
+      cells = cells.iloc[[1]]
+    cells.to_csv(self.workdir / "resources/seurat_cells.tsv", sep='\t')
+    self.snakemake(WORKED_IMPORT, "generate_synthetic_seurat",
+                   configfile=SEURAT_CONFIG)
+    return cells
+
   def run_command(self, *args, succeeds=True):
     result = subprocess.run(
       args, cwd=self.workdir, capture_output=True, text=True, check=False,
@@ -113,10 +130,12 @@ class BaselineTests(unittest.TestCase):
     )
     return result
 
-  def snakemake(self, snakefile, *targets, options=(), configs=(), succeeds=True):
+  def snakemake(self, snakefile, *targets, options=(), configs=(),
+                configfile=CONFIG, succeeds=True):
     return self.run_command(
       "snakemake", "--snakefile", snakefile, "--workflow-profile", PROFILE,
-      "--cores", "1", *options, "--configfile", CONFIG, *configs, "--", *targets,
+      "--cores", "1", *options, "--configfile", configfile, *configs,
+      "--", *targets,
       succeeds=succeeds,
     )
 
@@ -173,6 +192,126 @@ class BaselineTests(unittest.TestCase):
   def test_standalone_plan(self):
     self.make_fixture()
     self.check_reference_cases(STANDALONE)
+
+  def test_standalone_seurat_plan(self):
+    source = self.workdir / SEURAT_INPUT
+    source.parent.mkdir()
+    source.touch()
+    result = self.snakemake(
+      STANDALONE, COMPOSITION_TARGET, options=("--dry-run", "--nocolor"),
+      configfile=SEURAT_CONFIG,
+    )
+    jobs = {rule: (inputs, outputs) for rule, inputs, outputs
+            in planned_jobs(result.stdout + result.stderr)}
+    h5ad = str(CONVERTED_H5AD)
+    self.assertEqual(jobs[CONVERTER], ({str(SEURAT_INPUT)}, {h5ad}))
+    self.assertIn(h5ad, jobs[CHECKPOINT][0])
+    self.assertIn(h5ad, jobs[COMPOSITION_RULE][0])
+    self.assertFalse((self.workdir / CONVERTED_H5AD).exists())
+
+  def test_seurat_converts_before_composition(self):
+    cells = self.make_seurat_fixture()
+    override = self.workdir / "assay-and-layer.yaml"
+    override.write_text(
+      "input:\n  seurat_assay: ALT\n  count_data_layer: selected\n"
+    )
+    for snakefile, target, prefix, configs, scale in (
+      (STANDALONE, COMPOSITION_TARGET, "", (), 1),
+      (WORKED_IMPORT, "composition", "sccoda", (override,), 2),
+    ):
+      with self.subTest(snakefile=snakefile):
+        h5ad = self.workdir / prefix / CONVERTED_H5AD
+        self.assertFalse(h5ad.exists())
+        self.snakemake(
+          snakefile, target, options=("--show-failed-logs",), configs=configs,
+          configfile=SEURAT_CONFIG,
+        )
+
+        data = ad.read_h5ad(h5ad)
+        self.assertCountEqual(data.obs_names, cells.index)
+        self.assertEqual(list(data.var_names), ["feature-a", "feature-b"])
+        self.assertTrue(issparse(data.X))
+        data = data[cells.index]
+        np.testing.assert_array_equal(
+          data.X.toarray(),
+          scale * cells[["feature-a", "feature-b"]].to_numpy(),
+        )
+        columns = ["sample_id", "cell_type", "condition", "collection_day"]
+        self.assertCountEqual(data.obs.columns, columns)
+        for column in columns:
+          self.assertEqual(list(data.obs[column]), list(cells[column]))
+        self.assertEqual(data.obs["cell_type"].dtype.name, "category")
+        self.assertTrue(data.obs["condition"].cat.ordered)
+        self.assertEqual(list(data.obs["condition"].cat.categories), [
+          "holdout", "control", "response_early", "response_late",
+        ])
+        self.assertTrue(is_numeric_dtype(data.obs["collection_day"]))
+        self.check_composition(
+          prefix=prefix, match_by_name=True,
+          collection_days=(1.25, 1.25, 2.25, 2.25),
+        )
+
+  def test_seurat_conversion_diagnostics(self):
+    self.make_seurat_fixture()
+    overrides = self.workdir / "invalid.yaml"
+    log = self.workdir / "logs/rds_to_h5ad_conversion/synthetic.err"
+    for config, expected in (
+      ("identifiers:\n  cell_type: missing_cell_type\n",
+       ("Missing required Seurat annotation columns", "missing_cell_type")),
+      ("input:\n  count_data_layer: partial\n",
+       ("must cover all Seurat cells (1 missing, 0 unexpected barcodes)",)),
+      ("identifiers:\n  cell_type: _index\n",
+       ("`_index`", "reserved")),
+    ):
+      with self.subTest(expected=expected):
+        overrides.write_text(config)
+        self.snakemake(
+          STANDALONE, CONVERTER, configfile=SEURAT_CONFIG,
+          configs=(overrides,), succeeds=False,
+        )
+        diagnostic = log.read_text()
+        for message in expected:
+          self.assertIn(message, diagnostic)
+        self.assertFalse((self.workdir / CONVERTED_H5AD).exists())
+        log.unlink()
+
+  def test_seurat_converts_one_feature(self):
+    cells = self.make_seurat_fixture()
+    override = self.workdir / "single-layer.yaml"
+    override.write_text(
+      "input:\n  seurat_assay: ALT\n  count_data_layer: single\n"
+    )
+    self.snakemake(
+      STANDALONE, "rds_to_h5ad_conversion_all", configfile=SEURAT_CONFIG,
+      configs=(override,), options=("--show-failed-logs",),
+    )
+    data = ad.read_h5ad(self.workdir / CONVERTED_H5AD)
+    self.assertEqual(list(data.var_names), ["feature-a"])
+    self.assertTrue(issparse(data.X))
+    np.testing.assert_array_equal(
+      data[cells.index].X.toarray()[:, 0], 2 * cells["feature-a"].to_numpy(),
+    )
+
+  def test_seurat_converts_one_cell(self):
+    cells = self.make_seurat_fixture(single_cell=True)
+    override = self.workdir / "singleton-covariates.yaml"
+    override.write_text(
+      "contrasts:\n  response:\n    confounders: [collection_day, included, "
+      "missing_character, missing_integer]\n"
+    )
+    self.snakemake(
+      STANDALONE, CONVERTER, options=("--show-failed-logs",),
+      configfile=SEURAT_CONFIG, configs=(override,),
+    )
+    data = ad.read_h5ad(self.workdir / CONVERTED_H5AD)
+    self.assertEqual(list(data.obs_names), list(cells.index))
+    for column in ("sample_id", "condition", "cell_type", "collection_day"):
+      self.assertEqual(list(data.obs[column]), list(cells[column]))
+    self.assertEqual(data.obs["included"].dtype.kind, "b")
+    self.assertEqual(list(data.obs["included"]), [True])
+    self.assertTrue(data.obs["missing_character"].isna().all())
+    self.assertTrue(data.obs["missing_integer"].isna().all())
+    self.assertEqual(data.obs["missing_integer"].dtype.kind, "i")
 
   def test_import_plan(self):
     self.make_fixture()
@@ -238,13 +377,19 @@ class BaselineTests(unittest.TestCase):
       rejected.stdout + rejected.stderr,
     )
 
-  def check_composition(self):
-    composition = ad.read_h5ad(self.workdir / "sccoda" / COMPOSITION_H5AD)
+  def check_composition(self, prefix="sccoda", collection_days=(1, 1, 2, 2),
+                        match_by_name=False):
+    composition = ad.read_h5ad(self.workdir / prefix / COMPOSITION_H5AD)
 
     samples = ["sample_a", "sample_b", "sample_c", "sample_d"]
+    cell_types = ["type_a", "type_b", "type_c"]
+    if match_by_name:
+      self.assertCountEqual(composition.obs_names, samples)
+      self.assertCountEqual(composition.var_names, cell_types)
+      composition = composition[samples, cell_types]
     self.assertEqual(list(composition.obs_names), samples)
     self.assertEqual(list(composition.obs["sample_id"]), samples)
-    self.assertEqual(list(composition.var_names), ["type_a", "type_b", "type_c"])
+    self.assertEqual(list(composition.var_names), cell_types)
     counts = composition.X.toarray() if issparse(composition.X) else composition.X
     np.testing.assert_array_equal(counts, [
       [4, 2, 1],
@@ -256,7 +401,7 @@ class BaselineTests(unittest.TestCase):
       "control", "response", "control", "response",
     ])
     self.assertTrue(is_numeric_dtype(composition.obs["collection_day"]))
-    self.assertEqual(list(composition.obs["collection_day"]), [1, 1, 2, 2])
+    self.assertEqual(tuple(composition.obs["collection_day"]), collection_days)
 
   def test_import_credible_effects_from_producer(self):
     producer = self.workdir / "producer.yaml"

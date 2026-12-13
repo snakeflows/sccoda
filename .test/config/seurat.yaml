@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: © 2026 Marcel Schilling <mschilling@idibell.cat>
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    .test/config/seurat.yaml
+# Author:  Marcel Schilling <mschilling@idibell.cat>
+# Created: 2026-12-13
+# License: GNU All-Permissive License
+# Purpose: Configure the synthetic Seurat conversion checks.
+
+
+###########
+# License #
+###########
+
+# Configure the synthetic Seurat conversion checks.
+# Copyright (C) 2026  Marcel Schilling
+#
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+###############
+# Test config #
+###############
+
+input:
+  annotated_scrnaseq_data_rds: resources/synthetic.rds
+
+identifiers:
+  sample: sample_id
+  cell_type: cell_type
+
+contrasts:
+  response:
+    observation: condition
+    reference: control
+    alternative:
+      name: response
+      regex: "^response_"
+    confounders: collection_day

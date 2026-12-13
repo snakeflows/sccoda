@@ -11,14 +11,14 @@
 # Created:  2026-12-11
 # Modified: 2026-12-13
 # License:  GNU Affero General Public License version 3 or later
-# Purpose:  Import the scCODA rules for the H5AD regression checks.
+# Purpose:  Import the scCODA rules for the synthetic input checks.
 
 
 ###########
 # License #
 ###########
 
-# Import the scCODA rules for the H5AD regression checks.
+# Import the scCODA rules for the synthetic input checks.
 # Copyright (C) 2026  Marcel Schilling
 #
 # This file is part of the scCODA Snakemake workflow.
@@ -44,11 +44,25 @@ from copy import deepcopy
 from pathlib import Path
 
 
+#################
+# Configuration #
+#################
+
 module_config = deepcopy(config)
-# Both workflows use the same path even when module outputs have a prefix.
-module_config["input"]["annotated_scrnaseq_data_h5ad"] = str(
-  Path(module_config["input"]["annotated_scrnaseq_data_h5ad"]).resolve()
-)
+seurat_rds_path = module_config["input"].get("annotated_scrnaseq_data_rds")
+# Both workflows read the same source when module outputs have a prefix.
+if seurat_rds_path is None:
+  module_config["input"]["annotated_scrnaseq_data_h5ad"] = str(
+    Path(module_config["input"]["annotated_scrnaseq_data_h5ad"]).resolve()
+  )
+else:
+  seurat_rds_path = str(Path(seurat_rds_path).resolve())
+  module_config["input"]["annotated_scrnaseq_data_rds"] = seurat_rds_path
+
+
+############
+# Fixtures #
+############
 
 if module_config.pop("produce_fixture", False):
   rule generate_synthetic_h5ad:
@@ -61,6 +75,21 @@ if module_config.pop("produce_fixture", False):
     shell:
       "python {input.generator:q} {output.h5ad:q}"
 
+if seurat_rds_path is not None:
+  rule generate_synthetic_seurat:
+    input:
+      cells = "resources/seurat_cells.tsv"
+    output:
+      seurat_rds = seurat_rds_path
+    conda:
+      "../workflow/envs/rds_to_h5ad_conversion.yaml"
+    script:
+      "make_seurat_fixture.R"
+
+
+###############
+# Rule import #
+###############
 
 module sccoda:
   snakefile: "../workflow/Snakefile"
@@ -75,6 +104,13 @@ use rule resolve_observations, summarize_cell_composition_single_contrast, \
   credible_effects_determination, \
   credible_effects_determination_all from sccoda as sccoda_*
 
+if seurat_rds_path is not None:
+  use rule rds_to_h5ad_conversion from sccoda as sccoda_rds_to_h5ad_conversion
+
+
+###########
+# Targets #
+###########
 
 rule composition:
   default_target: True

@@ -11,9 +11,9 @@ SPDX-License-Identifier: FSFAP
 [#]: # (File:     .test/README.md)
 [#]: # (Author:   Marcel Schilling <mschilling@idibell.cat>)
 [#]: # (Created:  2026-12-11)
-[#]: # (Modified: 2026-12-11)
+[#]: # (Modified: 2026-12-13)
 [#]: # (License:  GNU All-Permissive License)
-[#]: # (Purpose:  Document the synthetic H5AD regression checks.)
+[#]: # (Purpose:  Document the synthetic input checks.)
 
 
 [#]: # (#########)
@@ -33,7 +33,7 @@ SPDX-License-Identifier: FSFAP
 [#]: # ( README )
 [#]: # (########)
 
-# Synthetic H5AD regression checks
+# Synthetic input checks
 
 The checks run the standalone and imported workflows with an existing H5AD
 and exercise an import that produces the H5AD in the same invocation.
@@ -41,6 +41,13 @@ They assert cold and expanded job plans, compare imported composition
 counts and sample metadata, and check annotation diagnostics.
 One producer import also fits a model, reopens its H5AD, and checks the
 per-reference credible-effects table.
+
+The Seurat checks round-trip a synthetic RDS through the standalone and
+selective-import composition targets.
+They compare all converted cells by barcode, including sparse counts,
+feature IDs, ordered categories, and numeric covariates.
+The checks cover the one-feature and one-cell exports and diagnostics
+for a missing annotation or an incomplete layer.
 
 ## Run the suite
 
