@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: © 2026 Marcel Schilling <mschilling@idibell.cat>
+# SPDX-License-Identifier: FSFAP
+
+
+#########
+# About #
+#########
+
+# File:    workflow/envs/rds_to_h5ad_conversion.yaml
+# Author:  Marcel Schilling <mschilling@idibell.cat>
+# Created: 2026-12-13
+# License: GNU All-Permissive License
+# Purpose: Define the Conda environment for Seurat RDS conversion.
+
+
+###########
+# License #
+###########
+
+# Seurat RDS conversion Conda environment for the scCODA workflow.
+# Copyright (C) 2026  Marcel Schilling
+#
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved.  This file is offered as-is,
+# without any warranty.
+
+
+############
+# Channels #
+############
+
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+
+
+############
+# Packages #
+############
+
+dependencies:
+  - bioconductor-anndatar
+  - bioconductor-rhdf5
+  - bioconductor-singlecellexperiment
+  - r-base
+  - r-matrix
+  - r-seuratobject

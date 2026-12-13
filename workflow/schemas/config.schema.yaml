@@ -56,8 +56,22 @@ properties:
 
   input:
     type: object
-    properties: { annotated_scrnaseq_data_h5ad: { type: string } }
-    required: [ annotated_scrnaseq_data_h5ad ]
+    properties:
+      annotated_scrnaseq_data_h5ad: { type: string }
+      annotated_scrnaseq_data_rds: { type: string, minLength: 1 }
+      seurat_assay: { type: string, minLength: 1 }
+      count_data_layer: { type: string, minLength: 1 }
+    oneOf:
+      - required: [ annotated_scrnaseq_data_h5ad ]
+      - required: [ annotated_scrnaseq_data_rds ]
+    dependentRequired:
+      seurat_assay: [ annotated_scrnaseq_data_rds ]
+      count_data_layer: [ annotated_scrnaseq_data_rds ]
+    if: { required: [ annotated_scrnaseq_data_rds ] }
+    then:
+      properties:
+        seurat_assay: { default: RNA }
+        count_data_layer: { default: counts }
     additionalProperties: false
 
   identifiers:

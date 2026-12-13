@@ -97,6 +97,10 @@ from pathlib import Path
 # `workflow/schemas/config.schema.yaml`.
 validate(config, schema="../schemas/config.schema.yaml")
 
+ANNOTATED_SCRNASEQ_DATA_RDS = config["input"].get(
+  "annotated_scrnaseq_data_rds"
+)
+
 # (Re-)validate the contrasts definition section of the configuration (to set
 # the corresponding default values).
 validate(config["contrasts"], schema="../schemas/contrasts.config.schema.yaml")
@@ -198,9 +202,14 @@ RESULTS_DIR = Path(RESULTS_DIR_NAME)
 LOGS_DIR = Path(LOGS_DIR_NAME)
 PER_CONTRAST_RESULTS_DIR = RESULTS_DIR / PER_CONTRAST_DIR_NAME
 PER_CONTRAST_LOGS_DIR = LOGS_DIR / PER_CONTRAST_DIR_NAME
-SC_EXPRESSION_H5AD_NAME = Path(
-  config["input"]["annotated_scrnaseq_data_h5ad"]
-).name
+if ANNOTATED_SCRNASEQ_DATA_RDS is None:
+  SC_EXPRESSION_H5AD = config["input"]["annotated_scrnaseq_data_h5ad"]
+else:
+  rds_stem = Path(ANNOTATED_SCRNASEQ_DATA_RDS).stem
+  SC_EXPRESSION_H5AD = (
+    Path("resources/annotated_scrnaseq") / f"{rds_stem}.h5ad"
+  )
+SC_EXPRESSION_H5AD_NAME = Path(SC_EXPRESSION_H5AD).name
 CELL_COMPOSITION_H5AD_NAME = Path(SC_EXPRESSION_H5AD_NAME).with_suffix(
   CELL_COMPOSITION_H5AD_SUFFIX
 ).name
@@ -229,7 +238,7 @@ SCHEMA_DIR = workflow.current_basedir.join("../schemas")
 
 checkpoint resolve_observations:
   input:
-    sc_expression_h5ad = config["input"]["annotated_scrnaseq_data_h5ad"],
+    sc_expression_h5ad = SC_EXPRESSION_H5AD,
     resolver = workflow.source_path("../scripts/resolve_observations.py"),
     schemas = [
       workflow.source_path(f"../schemas/{name}.schema.yaml")

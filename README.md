@@ -145,13 +145,21 @@ In short:
 
 ## Run a composition summary
 
-Start with an annotated H5AD containing the sample, cell-type, contrast, and
-covariate columns named in your [configuration](config/README.md).
-Set `input.annotated_scrnaseq_data_h5ad` to its path.
-Supply an existing H5AD or import this workflow in a Snakefile with a rule
-that produces the configured H5AD path.
-The `resolve_observations` checkpoint reads the file and validates its
-annotations when it runs.
+Start with an annotated H5AD or Seurat RDS containing the sample,
+cell-type, contrast, and covariate columns named in your
+[configuration](config/README.md#input-data-configuration).
+For an H5AD, set `input.annotated_scrnaseq_data_h5ad` to its path.
+For a Seurat RDS, use `input.annotated_scrnaseq_data_rds` and set
+`input.seurat_assay` or `input.count_data_layer` if needed.
+The defaults are `RNA` and `counts`.
+
+The `rds_to_h5ad_conversion` rule writes
+`resources/annotated_scrnaseq/<rds-stem>.h5ad` before the
+`resolve_observations` checkpoint validates the H5AD annotations.
+The composition target schedules these jobs in the same run.
+To request just the converted H5AD, use `rds_to_h5ad_conversion_all`.
+Conversion logs are in `logs/rds_to_h5ad_conversion/` with the RDS stem
+and `.out` or `.err` extensions.
 
 ```sh
 snakemake --cores 1 --dry-run summarize_cell_composition_all
@@ -193,6 +201,23 @@ Reference-dependent model and effect paths appear once Snakemake has a
 current checkpoint output.
 Run `resolve_observations` (or its imported alias) first if you need to
 inspect the expanded dry run without running the analysis notebooks.
+
+
+## Import with a Seurat RDS
+
+Pass `input.annotated_scrnaseq_data_rds` in the imported workflow config.
+If you set a module prefix, use an absolute path for a Seurat RDS supplied
+by the consuming workflow or shared with its rules.
+The converted H5AD, logs, and results use the module prefix.
+
+For a selective rule import, include `rds_to_h5ad_conversion`,
+`resolve_observations`, and the analysis rules and targets you use.
+Include `rds_to_h5ad_conversion_all` if you want to request that target
+by name.
+The [synthetic import](.test/Snakefile) demonstrates selective imports
+with renamed rules and a path prefix.
+The verified import configuration uses a single scCODA instance per
+invocation.
 
 
 ## Troubleshooting
@@ -243,9 +268,8 @@ itself (otherwise you shouldn't run the workflow itself either).
 
 ## Maintainer checks
 
-Run the [synthetic H5AD regression checks](.test/README.md) to verify
-standalone planning, the workflow import with an upstream producer, and
-composition output.
+Run the [synthetic input checks](.test/README.md) to verify conversion,
+composition, and the standalone and imported entry points.
 
 
 ## Citation

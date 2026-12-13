@@ -51,6 +51,11 @@ input:
   # Path to H5ad file with annotated scRNA-seq data.
   annotated_scrnaseq_data_h5ad: "input/annotated_scrnaseq_data.h5ad"
 
+  # For a Seurat RDS, replace the H5AD key with these settings.
+  # annotated_scrnaseq_data_rds: "input/annotated_scrnaseq_data.rds"
+  # seurat_assay: RNA         # Optional, defaults to RNA.
+  # count_data_layer: counts  # Optional, defaults to counts.
+
 # Names of 'observations' (*i.e.* metadata columns) providing information on
 # cells that are relevant to run scCODA.
 identifiers:

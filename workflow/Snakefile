@@ -9,7 +9,7 @@
 # File:     workflow/Snakefile
 # Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-03-24
-# Modified: 2026-12-11
+# Modified: 2026-12-13
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Main Snakefile for the scCODA Snakemake workflow.
 
@@ -71,6 +71,10 @@ configfile: "config/config.yaml"
 
 # Global setup of Snakemake workflow setup (common to all rules).
 include: "rules/common.smk"
+
+# Convert the Seurat RDS to AnnData before resolving observations.
+if ANNOTATED_SCRNASEQ_DATA_RDS is not None:
+  include: "rules/rds_to_h5ad_conversion.smk"
 
 # Cell composition summary.
 include: "rules/summarize_cell_composition.smk"

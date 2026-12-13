@@ -56,7 +56,7 @@ CELL_COMPOSITION_H5ADS = [
 # Notebook as script & log.
 rule summarize_cell_composition_single_contrast:
   input:
-    sc_expression_h5ad = config["input"]["annotated_scrnaseq_data_h5ad"],
+    sc_expression_h5ad = SC_EXPRESSION_H5AD,
     resolved_observations = resolved_observations
   output:
     cell_composition_h5ad = ensure(PER_CONTRAST_RESULTS_DIR / "{contrast}" /

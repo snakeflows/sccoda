@@ -51,18 +51,35 @@ To configure the scCODA Snakemake workflow, simply modify [the
 
 ## Input data configuration
 
-The `input` section of [the `config.yaml` file](config.yaml) specifies the
-input data for scCODA.
+Choose one input in the `input` section of [`config.yaml`](config.yaml).
 
-Set `input.annotated_scrnaseq_data_h5ad` to a readable [H5AD][h5ad] file
-containing the annotated [AnnData][anndata] object.
+- Set `annotated_scrnaseq_data_h5ad` to an annotated [H5AD][h5ad] file
+  containing an [AnnData][anndata] object.
+- Set `annotated_scrnaseq_data_rds` to an annotated Seurat RDS.
+  The optional `seurat_assay` and `count_data_layer` fields default
+  to `RNA` and `counts`, respectively.
 
 When updating from an earlier revision, rename
 `input.annotated_scrnaseq_data` to `input.annotated_scrnaseq_data_h5ad`
 in both standalone and imported config.
 
-Throughout the workflow documentation that file might also be referred to
-simply as '*the input H5ad file*'.
+Conversion requires one layer with sparse `dgCMatrix` counts and unique,
+nonempty cell barcodes and feature IDs.
+The layer must contain every cell in the Seurat object and store finite,
+nonnegative integer counts.
+The workflow writes the full layer to `X` in cells-by-features order.
+It retains feature IDs and exports the columns named by `identifiers`
+and all configured contrast observations and confounders.
+These columns must be in the Seurat cell metadata.
+Use text or factors for sample, cell-type, and contrast labels.
+For example, copy an active Seurat identity to a named metadata column
+before saving the RDS if it supplies the cell-type labels.
+The export preserves the annotation values and types, including
+factors and numeric covariates, and aligns rows by cell barcode.
+If you need to use a metadata column called `_index`, rename it in
+Seurat and use the new name in the config.
+H5AD uses `_index` to store the barcode index.
+The analysis applies cell and sample selection after conversion.
 
 To run the workflow on several datasets, either:
 
@@ -94,6 +111,21 @@ paths can be used:
 input:
   annotated_scrnaseq_data_h5ad: "/data/project_x/scrna/clustered.h5ad"
 ```
+
+For a Seurat RDS, replace the `input` section in `config/config.yaml`
+with this setting.
+
+```yaml
+input:
+  annotated_scrnaseq_data_rds: "input/annotated_scrnaseq_data.rds"
+```
+
+To keep both configurations, use a separate working directory with its
+own `config/config.yaml` and pass this workflow's `workflow/Snakefile`
+via `--snakefile`.
+Snakemake merges `--configfile` overlays into the workflow config.
+Adding the RDS path through an overlay on an H5AD config therefore
+leaves both input keys and fails validation.
 
 
 ## Identifiers selection
