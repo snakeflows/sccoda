@@ -81,6 +81,12 @@ EFFECTS_RULE = "credible_effects_determination"
 COMPOSITION_TARGET = "summarize_cell_composition_all"
 FIT_TARGET = "model_inference_all"
 EFFECTS_TARGET = "credible_effects_determination_all"
+CONSENSUS_RULE = "consensus_vote_single_contrast_and_fdr"
+SUMMARY_RULE = "results_summary_single_contrast"
+CONTRAST_RESULTS = Path("results/per_contrast/response")
+CONTRAST_LOGS = Path("logs/per_contrast/response")
+EFFECTS_TSV = "synthetic.sccoda_results.credible_effects.tsv"
+CONSENSUS_TSV = "synthetic.sccoda_results.credible_effects.consensus_vote.tsv"
 JOB_BLOCK = re.compile(
   r"^[ \t]*(?:local)?(?:rule|checkpoint)[ \t]+(\w+):[ \t]*\n"
   r"((?:[ \t]+[^\n]*\n)*)",
@@ -190,9 +196,34 @@ class BaselineTests(unittest.TestCase):
     with self.subTest(reference="automatic"):
       self.check_plan(snakefile, ("automatic",), configs=(automatic,), **namespace)
 
+    automatic.write_text(
+      "params:\n  sccoda:\n    reference_cell_types: [automatic]\n"
+    )
+    with self.subTest(reference="automatic list"):
+      self.check_plan(
+        snakefile, ("automatic",), configs=(automatic,), **namespace,
+      )
+
   def test_standalone_plan(self):
     self.make_fixture()
     self.check_reference_cases(STANDALONE)
+
+  def test_config_rejects_mixed_automatic_and_named_references(self):
+    reference = self.workdir / "mixed.yaml"
+    reference.write_text(
+      "params:\n  sccoda:\n    reference_cell_types: [automatic, type_a]\n"
+    )
+    for snakefile, target in (
+      (STANDALONE, CHECKPOINT), (WORKED_IMPORT, "sccoda_" + CHECKPOINT),
+    ):
+      with self.subTest(snakefile=snakefile):
+        result = self.snakemake(
+          snakefile, target, options=("--dry-run",), configs=(reference,),
+          succeeds=False,
+        )
+        diagnostic = result.stdout + result.stderr
+        self.assertIn("`automatic` must stand alone", diagnostic)
+        self.assertNotIn("MissingInputException", diagnostic)
 
   def test_standalone_results_summary(self):
     self.make_fixture()
@@ -220,13 +251,291 @@ class BaselineTests(unittest.TestCase):
 
     for notebook in notebooks:
       with self.subTest(notebook=notebook.relative_to(logs)):
-        cells = json.loads(notebook.read_text())["cells"]
-        code = [cell for cell in cells if cell["cell_type"] == "code"]
-        self.assertTrue(code)
-        for cell in code:
-          self.assertIsNotNone(cell["execution_count"])
-          for output in cell["outputs"]:
-            self.assertNotEqual(output["output_type"], "error", output)
+        self.notebook_outputs(notebook)
+
+  def test_standalone_automatic_reference(self):
+    self.make_fixture()
+    reference = self.workdir / "automatic.yaml"
+    reference.write_text(
+      "params:\n  sccoda:\n    reference_cell_types: [automatic]\n"
+    )
+    self.snakemake(STANDALONE, configs=(reference,))
+
+    fit_dir = (self.workdir / CONTRAST_RESULTS
+               / "per_reference_cell_type/automatic")
+    fit = ad.read_h5ad(fit_dir / "synthetic.sccoda_results.h5ad")
+    selected = fit.uns["scCODA_params"]["reference_cell_type"]
+    self.assertIn(selected, fit.var_names)
+    for fdr in ("0.05", "0.1"):
+      with self.subTest(fdr=fdr):
+        consensus_log = self.notebook_outputs(
+          CONTRAST_LOGS / "per_est_fdr" / fdr / "consensus_vote.ipynb"
+        )
+        self.assertIn(f"Automatic reference cell type: {selected}",
+                      self.notebook_text(consensus_log))
+        votes = self.consensus_rows(fdr)
+        self.assertCountEqual(votes, fit.var_names)
+        effects = fit_dir / "per_est_fdr" / fdr / EFFECTS_TSV
+        with effects.open(newline="") as stream:
+          for effect in csv.DictReader(stream, delimiter="\t"):
+            vote = votes[effect["cell_type"]]
+            credible = effect["credible_effect"] == "true"
+            self.assertEqual(int(vote["times_credible"]), int(credible))
+            self.assertEqual(float(vote["fraction_credible"]), int(credible))
+            self.assertEqual(vote["unambiguous_direction"],
+                             "true" if credible else "")
+            self.assertEqual(vote["enriched"], effect["enriched"])
+            self.assertEqual(vote["credible_consensus"],
+                             effect["credible_effect"])
+            self.assertEqual(
+              float(vote["mean_log2fc"]), float(effect["log2fc"]),
+            )
+    self.notebook_outputs(CONTRAST_LOGS / "results_summary.ipynb")
+
+  def notebook_outputs(self, notebook):
+    cells = json.loads((self.workdir / notebook).read_text())["cells"]
+    code = [cell for cell in cells if cell["cell_type"] == "code"]
+    self.assertTrue(code)
+    outputs = []
+    for cell in code:
+      self.assertIsNotNone(cell["execution_count"])
+      for output in cell["outputs"]:
+        self.assertNotEqual(output["output_type"], "error", output)
+        outputs.append(output)
+    return outputs
+
+  def notebook_text(self, outputs):
+    return "\n".join(
+      "".join(output.get("text", output.get("data", {}).get("text/plain", "")))
+      for output in outputs
+    )
+
+  def stage_effects(self, tables, references=("type_a", "type_b"),
+                    cell_types=("type_a", "type_b", "type_c"),
+                    automatic_reference=None):
+    """Provide deterministic per-reference effects to the default target."""
+    self.make_fixture()
+    if cell_types != ("type_a", "type_b", "type_c"):
+      data = ad.read_h5ad(self.workdir / INPUT)
+      labels = data.obs["cell_type"].cat.rename_categories(cell_types[:3])
+      if len(cell_types) == 4:
+        labels = labels.cat.add_categories([cell_types[3]])
+        labels.iloc[0] = cell_types[3]
+      data.obs["cell_type"] = labels
+      data.write_h5ad(self.workdir / INPUT)
+    reference = self.workdir / "references.yaml"
+    reference.write_text(
+      "params:\n  sccoda:\n"
+      f"    reference_cell_types: [{', '.join(references)}]\n"
+    )
+    self.snakemake(STANDALONE, CHECKPOINT, configs=(reference,))
+    if automatic_reference is not None:
+      fit_dir = (self.workdir / CONTRAST_RESULTS
+                 / "per_reference_cell_type/automatic")
+      fit_dir.mkdir(parents=True, exist_ok=True)
+      ad.AnnData(uns={
+        "scCODA_params": {"reference_cell_type": automatic_reference},
+      }).write_h5ad(fit_dir / "synthetic.sccoda_results.h5ad")
+    self.write_effects(tables, references, cell_types)
+    return reference
+
+  def write_effects(self, tables, references, cell_types):
+    for fdr, fits in tables.items():
+      for label in references:
+        votes = fits.get(label, {})
+        path = (self.workdir / CONTRAST_RESULTS / "per_reference_cell_type"
+                / label / "per_est_fdr" / fdr / EFFECTS_TSV)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", newline="") as stream:
+          writer = csv.writer(stream, delimiter="\t")
+          writer.writerow(
+            ["cell_type", "credible_effect", "enriched", "log2fc"],
+          )
+          for cell_type in cell_types:
+            direction, fold_change = votes.get(cell_type, ("", 0))
+            writer.writerow(
+              [cell_type, str(bool(direction)).lower(), direction, fold_change]
+            )
+
+  def consensus_rows(self, fdr):
+    table = (
+      self.workdir / CONTRAST_RESULTS / "per_est_fdr" / fdr / CONSENSUS_TSV
+    )
+    with table.open(newline="") as stream:
+      return {row.pop("cell_type"): row
+              for row in csv.DictReader(stream, delimiter="\t")}
+
+  def test_reference_eligibility_changes_the_vote_and_reruns_consensus(self):
+    tables = {"0.05": {"type_a": {"type_b": ("response", 2),
+                                 "type_c": ("response", 3)}},
+              "0.1": {"type_a": {"type_a": ("", -1)},
+                      "type_b": {"type_a": ("control", -3)}}}
+    reference = self.stage_effects(tables)
+    self.snakemake(STANDALONE, configs=(reference,))
+    self.assertEqual(self.consensus_rows("0.05")["type_c"], {
+      "times_credible": "1", "fraction_credible": "1.0",
+      "unambiguous_direction": "true", "enriched": "response",
+      "mean_log2fc": "3.0", "credible_consensus": "true",
+    })
+
+    effects = list((self.workdir / CONTRAST_RESULTS).rglob(EFFECTS_TSV))
+    timestamps = {path: path.stat().st_mtime_ns for path in effects}
+    threshold = self.workdir / "threshold.yaml"
+    threshold.write_text(
+      "params:\n  consensus_vote:\n    credibility_count_max: 1\n",
+    )
+    configs = (reference, threshold)
+    result = self.snakemake(
+      STANDALONE, options=("--dry-run",), configs=configs,
+    )
+    jobs = planned_jobs(result.stdout + result.stderr)
+    self.assertEqual(
+      Counter(rule for rule, _, _ in jobs),
+      {CONSENSUS_RULE: 2, SUMMARY_RULE: 1, "all": 1},
+    )
+    self.snakemake(STANDALONE, configs=configs)
+    self.assertEqual(
+      {path: path.stat().st_mtime_ns for path in effects}, timestamps,
+    )
+    self.assertEqual(self.consensus_rows("0.05")["type_c"], {
+      "times_credible": "1", "fraction_credible": "0.5",
+      "unambiguous_direction": "true", "enriched": "response",
+      "mean_log2fc": "1.5", "credible_consensus": "false",
+    })
+    self.assertEqual(self.consensus_rows("0.1")["type_a"], {
+      "times_credible": "1", "fraction_credible": "0.5",
+      "unambiguous_direction": "true", "enriched": "control",
+      "mean_log2fc": "-2.0", "credible_consensus": "false",
+    })
+
+  def test_summary_preserves_available_fdrs_and_reports_unavailable_fdrs(self):
+    references = ("type_a", "type_b")
+    cell_types = (*references, "type_c")
+    available = {"type_a": {"type_c": ("response", 2)},
+                 "type_b": {"type_c": ("response", 4)}}
+    reciprocal = {"type_a": {"type_b": ("response", 3),
+                             "type_c": ("response", 2)},
+                  "type_b": {"type_a": ("control", -3)}}
+    reference = self.stage_effects({"0.05": available, "0.1": reciprocal})
+    read_options = self.workdir / "tsv-read.yaml"
+    read_options.write_text(
+      "params:\n  file_formats:\n    pkl: {}\n    tsv:\n      read:\n"
+      "        schema_overrides: {}\n",
+    )
+    configs = (reference, read_options)
+    self.snakemake(STANDALONE, configs=configs)
+    self.assertEqual(self.consensus_rows("0.05")["type_c"], {
+      "times_credible": "2", "fraction_credible": "1.0",
+      "unambiguous_direction": "true", "enriched": "response",
+      "mean_log2fc": "3.0", "credible_consensus": "true",
+    })
+    unavailable = {
+      cell_type: {"times_credible": "0", "fraction_credible": "",
+                  "unambiguous_direction": "", "enriched": "",
+                  "mean_log2fc": "", "credible_consensus": "false"}
+      for cell_type in cell_types
+    }
+    self.assertEqual(self.consensus_rows("0.1"), unavailable)
+    consensus_log = self.notebook_outputs(
+      CONTRAST_LOGS / "per_est_fdr/0.1/consensus_vote.ipynb"
+    )
+    self.assertIn("Consensus unavailable at FDR 0.1",
+                  self.notebook_text(consensus_log))
+    summary = CONTRAST_LOGS / "results_summary.ipynb"
+    outputs = self.notebook_outputs(summary)
+    report = self.notebook_text(outputs)
+    self.assertIn("Consensus unavailable at FDR 0.1", report)
+    self.assertRegex(report, r"│ type_c\s+┆\s+3\.0\s+┆\s+0\.05\s+│")
+    self.assertTrue(any("image/png" in out.get("data", {}) for out in outputs))
+
+    self.write_effects({"0.05": reciprocal}, references, cell_types)
+    self.snakemake(STANDALONE, configs=configs)
+    self.assertEqual(self.consensus_rows("0.05"), unavailable)
+    self.assertEqual(self.consensus_rows("0.1"), unavailable)
+    outputs = self.notebook_outputs(summary)
+    report = self.notebook_text(outputs)
+    for fdr in ("0.05", "0.1"):
+      self.assertIn(f"Consensus unavailable at FDR {fdr}", report)
+    self.assertIn("No fold-change plot is available", report)
+    plots = [out for out in outputs if "image/png" in out.get("data", {})]
+    self.assertEqual(plots, [])
+
+  def test_mixed_directions_and_all_negative_votes(self):
+    reference = self.stage_effects({
+      "0.05": {"type_a": {"type_c": ("response", 3)},
+               "type_b": {"type_c": ("control", -1)}},
+      "0.1": {"type_a": {"type_c": ("", 1)},
+              "type_b": {"type_c": ("", 3)}},
+    })
+    self.snakemake(STANDALONE, configs=(reference,))
+    self.assertEqual(self.consensus_rows("0.05")["type_c"], {
+      "times_credible": "2", "fraction_credible": "1.0",
+      "unambiguous_direction": "false", "enriched": "",
+      "mean_log2fc": "1.0", "credible_consensus": "false",
+    })
+    all_negative = self.consensus_rows("0.1")
+    self.assertCountEqual(all_negative, ["type_a", "type_b", "type_c"])
+    averages = {"type_a": "0.0", "type_b": "0.0", "type_c": "2.0"}
+    for cell_type, mean in averages.items():
+      self.assertEqual(all_negative[cell_type], {
+        "times_credible": "0", "fraction_credible": "0.0",
+        "unambiguous_direction": "", "enriched": "",
+        "mean_log2fc": mean, "credible_consensus": "false",
+      })
+
+  def test_reference_screen_is_applied_once_and_mixed_majority_fails(self):
+    references = ("type_a", "type_b", "type_c")
+    reference = self.stage_effects({
+      "0.05": {"type_a": {"type_b": ("response", 2),
+                         "type_x": ("response", 3)},
+               "type_b": {"type_a": ("control", -1)}},
+      "0.1": {"type_a": {"type_x": ("response", 2)},
+              "type_b": {"type_x": ("response", 4)},
+              "type_c": {"type_x": ("control", -3)}},
+    }, references=references, cell_types=(*references, "type_x"))
+    self.snakemake(STANDALONE, configs=(reference,))
+    self.assertEqual(self.consensus_rows("0.05")["type_x"], {
+      "times_credible": "0", "fraction_credible": "0.0",
+      "unambiguous_direction": "", "enriched": "",
+      "mean_log2fc": "0.0", "credible_consensus": "false",
+    })
+    self.assertEqual(self.consensus_rows("0.1")["type_x"], {
+      "times_credible": "3", "fraction_credible": "1.0",
+      "unambiguous_direction": "false", "enriched": "",
+      "mean_log2fc": "1.0", "credible_consensus": "false",
+    })
+
+  def test_effects_stay_paired_with_the_fit_that_produced_them(self):
+    reference = self.stage_effects({
+      "0.05": {"T": {"T-cell": ("response", 2), "X": ("response", 3)},
+               "T-cell": {"X": ("control", -1)}},
+      "0.1": {},
+    }, references=("T-cell", "T"), cell_types=("T", "T-cell", "X"))
+    self.snakemake(STANDALONE, configs=(reference,))
+    self.assertEqual(self.consensus_rows("0.05")["X"], {
+      "times_credible": "1", "fraction_credible": "1.0",
+      "unambiguous_direction": "true", "enriched": "response",
+      "mean_log2fc": "3.0", "credible_consensus": "true",
+    })
+
+  def test_named_and_automatic_reference_cast_the_same_positive_vote(self):
+    scratch = self.workdir
+    references = (("type_a", None), ("automatic", "type_a"))
+    for label, automatic_reference in references:
+      with self.subTest(reference=label):
+        self.workdir = scratch / label
+        self.workdir.mkdir()
+        tables = {fdr: {label: {"type_c": ("response", 2)}}
+                  for fdr in ("0.05", "0.1")}
+        reference = self.stage_effects(
+          tables, references=(label,), automatic_reference=automatic_reference,
+        )
+        self.snakemake(STANDALONE, configs=(reference,))
+        self.assertEqual(self.consensus_rows("0.05")["type_c"], {
+          "times_credible": "1", "fraction_credible": "1.0",
+          "unambiguous_direction": "true", "enriched": "response",
+          "mean_log2fc": "2.0", "credible_consensus": "true",
+        })
 
   def test_standalone_seurat_plan(self):
     source = self.workdir / SEURAT_INPUT

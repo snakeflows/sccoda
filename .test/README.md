@@ -42,7 +42,13 @@ counts and sample metadata, and check annotation diagnostics.
 One producer import also fits a model, reopens its H5AD, and checks the
 per-reference credible-effects table.
 The standalone default target checks consensus TSVs and the executed
-notebooks for a single reference cell type at two FDRs.
+notebooks for named and automatic single-reference fits at two FDRs.
+Deterministic per-reference TSVs exercise the same target for eligibility,
+vote direction, and reports with a mix of available and unavailable FDRs
+or with every FDR unavailable.
+The suite also checks that changing only the credibility count limit
+reuses the existing per-reference TSVs and that configuration validation
+rejects a list mixing automatic and named references.
 
 The Seurat checks round-trip a synthetic RDS through the standalone and
 selective-import composition targets.
