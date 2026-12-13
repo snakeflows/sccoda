@@ -59,6 +59,15 @@ def consensus_effects(wildcards):
   )
 
 
+def consensus_automatic_fit(wildcards):
+  if reference_cell_types(wildcards) == ["automatic"]:
+    return [
+      PER_CONTRAST_RESULTS_DIR / wildcards.contrast /
+      PER_REFERENCE_CELL_TYPE_DIR_NAME / "automatic" / SCCODA_RESULTS_H5AD_NAME
+    ]
+  return []
+
+
 #########
 # Rules #
 #########
@@ -68,6 +77,7 @@ def consensus_effects(wildcards):
 rule consensus_vote_single_contrast_and_fdr:
   input:
     sccoda_per_reference_cell_type_credible_effects_tsvs = consensus_effects,
+    automatic_fit_h5ad = consensus_automatic_fit,
     resolved_observations = resolved_observations
   output:
     sccoda_consensus_vote_tsv = ensure(PER_CONTRAST_RESULTS_DIR /

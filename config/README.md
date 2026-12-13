@@ -501,6 +501,7 @@ strategies:
 1. `automatic`: Lets scCODA pick the (single) 'best' reference type (see [the
    corresponding documentation][pertpy-sccoda-prepare] for details).
    Specify it as a scalar or as the only item in a list.
+   The consensus log reports the selected cell type.
 2. `all`: Runs scCODA with every cell type to test (see
    [above](#cell-types-parameter)) as reference individually and applies the
    consensus vote strategy (see [the corresponding

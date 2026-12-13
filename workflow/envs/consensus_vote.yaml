@@ -9,7 +9,7 @@
 # File:     workflow/envs/consensus_vote.yaml
 # Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-04-29
-# Modified: 2026-12-11
+# Modified: 2026-12-13
 # License:  GNU All-Permissive License
 # Purpose:  Define conda environment for consensus vote step of the scCODA
 #           Snakemake workflow.
@@ -50,6 +50,9 @@ dependencies:
 
   # Required to pretty-print config (nested dictionaries).
   - yaml
+
+  # Reads the selected automatic reference from the fitted H5AD.
+  - h5py
 
   # Required to merge (tabular) credible effects data (faster than `pandas`).
   # The workflow uses Polars 1 categorical APIs.
