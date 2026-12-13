@@ -44,6 +44,7 @@
 ###########
 
 import csv
+import json
 import re
 import subprocess
 import sys
@@ -192,6 +193,40 @@ class BaselineTests(unittest.TestCase):
   def test_standalone_plan(self):
     self.make_fixture()
     self.check_reference_cases(STANDALONE)
+
+  def test_standalone_results_summary(self):
+    self.make_fixture()
+    reference = self.workdir / "reference.yaml"
+    reference.write_text(
+      "params:\n  sccoda:\n    reference_cell_types: type_a\n"
+    )
+    self.snakemake(STANDALONE, configs=(reference,))
+
+    results = self.workdir / "results/per_contrast/response"
+    logs = self.workdir / "logs/per_contrast/response"
+    notebooks = [logs / "results_summary.ipynb"]
+    for fdr in ("0.05", "0.1"):
+      fdr_dir = Path("per_est_fdr") / fdr
+      consensus = (
+        results / fdr_dir /
+        "synthetic.sccoda_results.credible_effects.consensus_vote.tsv"
+      )
+      with consensus.open(newline="") as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+      self.assertCountEqual(
+        [row["cell_type"] for row in rows], ["type_a", "type_b", "type_c"],
+      )
+      notebooks.append(logs / fdr_dir / "consensus_vote.ipynb")
+
+    for notebook in notebooks:
+      with self.subTest(notebook=notebook.relative_to(logs)):
+        cells = json.loads(notebook.read_text())["cells"]
+        code = [cell for cell in cells if cell["cell_type"] == "code"]
+        self.assertTrue(code)
+        for cell in code:
+          self.assertIsNotNone(cell["execution_count"])
+          for output in cell["outputs"]:
+            self.assertNotEqual(output["output_type"], "error", output)
 
   def test_standalone_seurat_plan(self):
     source = self.workdir / SEURAT_INPUT

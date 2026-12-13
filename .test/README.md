@@ -41,6 +41,8 @@ They assert cold and expanded job plans, compare imported composition
 counts and sample metadata, and check annotation diagnostics.
 One producer import also fits a model, reopens its H5AD, and checks the
 per-reference credible-effects table.
+The standalone default target checks consensus TSVs and the executed
+notebooks for a single reference cell type at two FDRs.
 
 The Seurat checks round-trip a synthetic RDS through the standalone and
 selective-import composition targets.
