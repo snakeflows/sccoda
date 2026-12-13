@@ -9,7 +9,7 @@
 # File:     workflow/rules/consensus_vote.smk
 # Author:   Marcel Schilling <mschilling@idibell.cat>
 # Created:  2025-04-29
-# Modified: 2026-12-11
+# Modified: 2026-12-13
 # License:  GNU Affero General Public License version 3 or later
 # Purpose:  Summarize scCODA results across reference cell types for the scCODA
 #           Snakemake workflow.
@@ -53,6 +53,7 @@ SCCODA_CONSENSUS_VOTE_TSVS = [
 
 
 def consensus_effects(wildcards):
+  # For one contrast and FDR, paths follow the manifest's reference order.
   return credible_effects_paths(
     [wildcards.contrast], [wildcards.est_fdr], reference_cell_types(wildcards)
   )
